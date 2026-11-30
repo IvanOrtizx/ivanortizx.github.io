@@ -256,3 +256,4 @@ legend { font: 800 1.4rem "Baloo 2"; margin-bottom: 10px; padding: 0; }
 .chat-opts { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 2px solid var(--ink); background: #fff; }
 .chat-opts button, .chat-opts a { font: 800 .9rem "Nunito"; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; background: var(--sun); color: var(--ink); text-decoration: none; cursor: pointer; }
 .chat-opts .main { background: var(--pink); color: #fff; }
+.bp-1 img { object-position: 50% 40%; }
