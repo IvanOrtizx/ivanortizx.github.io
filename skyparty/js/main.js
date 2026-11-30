@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=1';
-import { ES, DYN } from './i18n.js?v=1';
+import { CONFIG } from './config.js?v=2';
+import { ES, DYN } from './i18n.js?v=2';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -31,6 +31,7 @@ function applyLang(next) {
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $$('.add').forEach(syncAddLabel);
   store.set('sp-lang', lang);
+  document.dispatchEvent(new Event('langchange'));
 }
 
 /* ---------------- dates ---------------- */
@@ -50,15 +51,6 @@ async function api(params) {
   const res = await fetch(CONFIG.api, { method: 'POST', body: new URLSearchParams(params) });
   if (!res.ok) throw new Error('http ' + res.status);
   return res.json();
-}
-// returns 'free' | 'busy' | 'unknown'
-async function checkDate(iso) {
-  if (!CONFIG.api) return 'unknown';
-  try {
-    const data = await api({ action: 'availability', date: iso });
-    if (data && data.ok) return data.available ? 'free' : 'busy';
-  } catch { /* fall through */ }
-  return 'unknown';
 }
 
 /* ---------------- header ---------------- */
@@ -98,49 +90,39 @@ function initCards() {
   });
 }
 
-/* ---------------- date checker (hero) ---------------- */
-function setFormDate(iso) { const f = $('#fDate'); if (f && !f.value) f.value = iso; else if (f) f.value = iso; }
-function initDateCheck() {
-  const min = todayLA();
-  ['#dcDate', '#fDate', '#chatDate'].forEach(s => { const el = $(s); if (el) el.min = min; });
-  $('#dateCheck').addEventListener('submit', async e => {
-    e.preventDefault();
-    const out = $('#dcOut'), iso = $('#dcDate').value;
-    if (!iso) { out.textContent = t('dcEmpty'); return; }
-    if (iso < min) { out.textContent = t('dcPast'); return; }
-    out.textContent = '…';
-    const r = await checkDate(iso);
-    const key = r === 'free' ? 'dcFree' : r === 'busy' ? 'dcBusy' : 'dcPreview';
-    out.innerHTML = `${esc(t(key).replace('{d}', fmtDate(iso)))} <a href="#request">${esc(t('dcLink'))}</a>`;
-    setFormDate(iso);
-  });
+/* ---------------- chat assistant (quick answers, leads to the form) ---------------- */
+function initChat() {
+  const fab = $('#chatFab'), box = $('#chat'), log = $('#chatLog'), opts = $('#chatOpts');
+  const say = (text, me = false) => {
+    const m = document.createElement('div'); m.className = 'msg' + (me ? ' me' : ''); m.textContent = text;
+    log.append(m); log.scrollTop = log.scrollHeight;
+  };
+  const close = () => { box.hidden = true; fab.setAttribute('aria-expanded', 'false'); };
+  function renderOpts() {
+    opts.innerHTML = '';
+    const add = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', fn); opts.append(b); };
+    add(t('chatForm'), () => { close(); location.hash = '#request'; $('#fName').focus({ preventScroll: true }); }, 'main');
+    [['chatQ1', 'chatA1'], ['chatQ2', 'chatA2'], ['chatQ3', 'chatA3']].forEach(([q, a]) => add(t(q), () => { say(t(q), true); setTimeout(() => say(t(a)), 300); }));
+    add(t('chatBull'), () => { close(); location.hash = '#bull'; });
+    const a = document.createElement('a'); a.href = 'sms:' + CONFIG.phone; a.textContent = t('chatText'); opts.append(a);
+  }
+  const open = () => {
+    box.hidden = false; fab.setAttribute('aria-expanded', 'true');
+    if (!log.children.length) say(t('chatHi'));
+    renderOpts(); $('button', opts).focus();
+  };
+  fab.addEventListener('click', () => (box.hidden ? open() : close()));
+  $('#chatX').addEventListener('click', () => { close(); fab.focus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { close(); fab.focus(); } });
+  document.addEventListener('langchange', () => { if (!box.hidden) renderOpts(); });
 }
 
-/* ---------------- chat assistant ---------------- */
-function initChat() {
-  const fab = $('#chatFab'), box = $('#chat'), log = $('#chatLog');
-  const say = (html, me = false) => {
-    const m = document.createElement('div'); m.className = 'msg' + (me ? ' me' : ''); m.innerHTML = html;
-    log.append(m); log.scrollTop = log.scrollHeight; return m;
-  };
-  const open = (v) => {
-    box.hidden = !v; fab.setAttribute('aria-expanded', String(v));
-    if (v && !log.children.length) say(esc(t('chatHi')));
-    if (v) $('#chatDate').focus();
-  };
-  fab.addEventListener('click', () => open(box.hidden));
-  $('#chatX').addEventListener('click', () => { open(false); fab.focus(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { open(false); fab.focus(); } });
-  $('#chatForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const iso = $('#chatDate').value;
-    if (!iso || iso < todayLA()) { say(esc(t(iso ? 'dcPast' : 'chatNoDate'))); return; }
-    say(esc(t('chatAsk').replace('{d}', fmtDate(iso))), true);
-    const typing = say('…');
-    const r = await checkDate(iso);
-    const key = r === 'free' ? 'chatFree' : r === 'busy' ? 'chatBusy' : 'chatPreview';
-    typing.innerHTML = `${esc(t(key).replace('{d}', fmtDate(iso)))}<div class="opts"><a href="#request" data-go>${esc(t('chatForm'))}</a><a href="sms:${CONFIG.phone}">${esc(t('chatText'))}</a></div>`;
-    $('[data-go]', typing).addEventListener('click', () => { setFormDate(iso); open(false); });
+/* ---------------- bull feature button ---------------- */
+function initBull() {
+  const b = $('[data-add-bull]'); if (!b) return;
+  b.addEventListener('click', () => {
+    const box = itemBox('bull'); box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true }));
+    location.hash = '#request';
   });
 }
 
@@ -189,6 +171,7 @@ function initForm() {
       action: 'request', name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'),
       eventDate: fd.get('eventDate'), startTime: fd.get('startTime'), endTime: fd.get('endTime') || '',
       eventType: fd.get('eventType'), guests: fd.get('guests') || '', address: fd.get('address'), place: fd.get('place'),
+      surface: fd.get('surface') || '', power: fd.get('power') || '', colors: fd.get('colors') || '', source: fd.get('source') || '',
       items: items.join(', '), notes: fd.get('notes') || '', consent: 'yes', consentText: $('#fConsent').nextElementSibling.textContent,
       lang, page: location.href
     };
@@ -223,7 +206,8 @@ const q = new URLSearchParams(location.search).get('lang');
 applyLang(q || store.get('sp-lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en'));
 $$('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
 initMenu();
-initDateCheck();
+$('#fDate').min = todayLA();
 initChat();
+initBull();
 initGallery();
 initForm();
