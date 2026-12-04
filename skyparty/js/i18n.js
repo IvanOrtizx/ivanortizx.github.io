@@ -1,5 +1,12 @@
 // Spanish strings. English lives in the HTML.
 export const ES = {
+  'cta.build': 'Arma mi fiesta', 'hero.hint': 'Toca los íconos o el patio para armar tu fiesta. Lo que elijas se agrega al formulario de solicitud.',
+  'ib.chairs': 'Sillas', 'ib.linens': 'Manteles', 'ib.decor': 'Decoración',
+  'bull.p2': 'Nuestro toro mecánico convierte cualquier fiesta en un show. Pruébalo aquí mismo: gira, se sacude y no se deja fácil. Luego imagina el de verdad en tu fiesta, con todos gritando y animando.',
+  'game.time': 'Tiempo', 'game.best': 'Tu mejor marca', 'game.title': '¿Aguantas 8 segundos?',
+  'game.how': 'Mueve tu dedo o el mouse a la izquierda y a la derecha (o usa las flechas) para mantener al jinete sobre el toro.',
+  'game.start': 'Montar el toro', 'game.left': 'Inclinarse a la izquierda', 'game.right': 'Inclinarse a la derecha',
+
   'bp.h': 'Arma tu fiesta',
   'bp.p': 'Responde cada categoría en orden. Selecciona "No" para saltarla o "Sí" para escoger tu equipo y servicios.',
   'bp.loc': '¿En qué tipo de lugar será tu evento?',
@@ -98,6 +105,9 @@ export const ES = {
 // Strings built in JavaScript.
 export const DYN = {
   en: {
+    partyN: 'Your party: {n} picked', party0: 'Tap the yard to start your party',
+    gWin: '8 seconds! You are a rodeo champion!', gWinSub: 'Now imagine the real one at your party. Add the bull to your request.',
+    gLose: 'You lasted {s} seconds!', gLoseSub: 'The real bull is even more fun. Try again or add it to your party.', gAgain: 'Ride again',
     stepOf: 'STEP {n} OF {t}', lockedMsg: 'Please complete the previous section first.', unansweredMsg: 'Please select Yes or No before continuing.',
     requiredMsg: 'This field is required.', fixFields: 'Some required fields are missing. Please check the fields marked in red.',
     removeFile: 'Remove', badType: 'only JPG, PNG, WEBP or PDF files are accepted.', tooBig: 'the file is larger than 10 MB.',
@@ -121,6 +131,9 @@ export const DYN = {
     chatForm: 'Start my party request', chatText: 'Text us', chatNoDate: 'Pick a date first.'
   },
   es: {
+    partyN: 'Tu fiesta: {n} elegidos', party0: 'Toca el patio para empezar tu fiesta',
+    gWin: '¡8 segundos! ¡Eres campeón de rodeo!', gWinSub: 'Ahora imagina el de verdad en tu fiesta. Agrega el toro a tu solicitud.',
+    gLose: '¡Aguantaste {s} segundos!', gLoseSub: 'El toro de verdad es todavía más divertido. Inténtalo otra vez o agrégalo a tu fiesta.', gAgain: 'Montar otra vez',
     stepOf: 'PASO {n} DE {t}', lockedMsg: 'Primero completa la sección anterior.', unansweredMsg: 'Selecciona Sí o No antes de continuar.',
     requiredMsg: 'Este campo es obligatorio.', fixFields: 'Faltan algunos campos obligatorios. Revisa los campos marcados en rojo.',
     removeFile: 'Quitar', badType: 'solo se aceptan archivos JPG, PNG, WEBP o PDF.', tooBig: 'el archivo pesa más de 10 MB.',

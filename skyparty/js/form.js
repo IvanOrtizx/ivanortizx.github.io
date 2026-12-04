@@ -1,6 +1,6 @@
 // "Build Your Party" request form: 8 Yes/No steps that unlock in order,
 // customer and event details, uploads, validation and the confirmation view.
-import { CONFIG } from './config.js?v=4';
+import { CONFIG } from './config.js?v=5';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -160,30 +160,41 @@ export function initBuildForm({ t, getLang, todayLA, api }) {
 
   /* ---------- rental cards & bull button ---------- */
   const CARD_TO_STEP = { tents: 'tents', bounce: 'jumpers', bull: 'bull', tables: 'tables', chairs: 'chairs', linens: 'linens', decor: 'decor', planning: 'decor' };
+  const isOn = item => answer(CARD_TO_STEP[item]) === 'yes' && (item !== 'planning' || checked('decorTypes').includes('Full event decorating'));
   function syncCards() {
-    $$('.add').forEach(b => {
-      const k = CARD_TO_STEP[b.dataset.item];
-      const on = answer(k) === 'yes' && (b.dataset.item !== 'planning' || checked('decorTypes').includes('Full event decorating'));
-      b.setAttribute('aria-pressed', String(on)); b.textContent = on ? t('added') : t('add');
+    let count = 0;
+    Object.keys(CARD_TO_STEP).forEach(item => { if (isOn(item)) count++; });
+    $$('[data-pick]').forEach(b => {
+      const on = isOn(b.dataset.pick);
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('on', on);
+      if (b.classList.contains('add')) b.textContent = on ? t('added') : t('add');
     });
+    document.dispatchEvent(new CustomEvent('partychange', { detail: { count } }));
   }
   function choose(item) {
     const k = CARD_TO_STEP[item];
-    const r = $(`input[name="ans_${k}"][value="yes"]`, form); r.checked = true;
-    if (item === 'planning') { const c = $('input[name="decorTypes"][value="Full event decorating"]', form); c.checked = true; }
+    $(`input[name="ans_${k}"][value="yes"]`, form).checked = true;
+    if (item === 'planning') $('input[name="decorTypes"][value="Full event decorating"]', form).checked = true;
     syncConditionals(); syncLocks(); syncCards();
   }
   function unchoose(item) {
     const k = CARD_TO_STEP[item];
-    if (item === 'planning') { $('input[name="decorTypes"][value="Full event decorating"]', form).checked = false; }
-    else { const r = $(`input[name="ans_${k}"][value="no"]`, form); r.checked = true; }
+    if (item === 'planning') $('input[name="decorTypes"][value="Full event decorating"]', form).checked = false;
+    else $(`input[name="ans_${k}"][value="no"]`, form).checked = true;
     syncConditionals(); syncLocks(); syncCards();
   }
   $$('.card').forEach(card => {
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'add'; btn.dataset.item = card.dataset.item; btn.setAttribute('aria-pressed', 'false');
-    btn.addEventListener('click', () => (btn.getAttribute('aria-pressed') === 'true' ? unchoose : choose)(card.dataset.item));
+    btn.type = 'button'; btn.className = 'add'; btn.dataset.pick = card.dataset.item; btn.setAttribute('aria-pressed', 'false');
     $('.card-body', card).append(btn);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]'); if (!b) return;
+    const item = b.dataset.pick;
+    const on = isOn(item);
+    (on ? unchoose : choose)(item);
+    document.dispatchEvent(new CustomEvent('partypick', { detail: { item, on: !on, el: b } }));
   });
   const bullBtn = $('[data-add-bull]');
   if (bullBtn) bullBtn.addEventListener('click', () => { choose('bull'); location.hash = '#request'; });
