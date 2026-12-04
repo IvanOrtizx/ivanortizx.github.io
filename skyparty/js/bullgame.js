@@ -19,7 +19,9 @@ export function initBullGame({ t, store }) {
   const showBest = () => { bestEl.textContent = best ? fmt(best) : '–'; };
   showBest();
 
+  let view = null; // 3D view when WebGL is available, otherwise the SVG drawing is used
   function pose(tilt, sp, rl, hop) {
+    if (view) view.pose(tilt, sp, rl, hop);
     bull.setAttribute('transform', `translate(200 ${210 - hop}) rotate(${tilt})`);
     flip.setAttribute('transform', `scale(${Math.cos(sp).toFixed(3)} 1)`);
     rider.setAttribute('transform', `translate(${(-6 * Math.cos(sp)).toFixed(1)} -40) rotate(${rl.toFixed(1)})`);
@@ -87,7 +89,9 @@ export function initBullGame({ t, store }) {
     if (!won) { // rider flies off
       const dir = Math.sign(lean) || 1; let a = lean, y = -40, vy = -90, x = 0, frames = 0;
       const fly = () => { frames++; a += dir * 9; x += dir * 4; vy += 14; y += vy * 0.03;
-        rider.setAttribute('transform', `translate(${x} ${Math.min(y, 30)}) rotate(${a})`); if (frames < 28) raf = requestAnimationFrame(fly); };
+        rider.setAttribute('transform', `translate(${x} ${Math.min(y, 30)}) rotate(${a})`);
+        if (view) view.fly(Math.min(1, frames / 28), dir);
+        if (frames < 28) raf = requestAnimationFrame(fly); };
       if (!reduce) fly();
     }
     title.textContent = won ? t('gWin') : t('gLose').replace('{s}', secs.toFixed(1));
@@ -96,6 +100,30 @@ export function initBullGame({ t, store }) {
     setTimeout(() => { overlay.hidden = false; }, won ? 200 : 700);
   }
   start.addEventListener('click', begin);
+
+  // load the 3D bull when the section gets close to the screen
+  function canWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+  if (canWebGL()) {
+    const load = () => import('./bull3d.js?v=6').then(m => {
+      view = m.mountBull3D(stage);
+      stage.classList.add('is3d');
+      view.pose(0, 0.5, 0, 0);
+      if (!reduce) idle();
+    }).catch(() => { view = null; });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
+    io.observe(root);
+  }
+  // gentle idle motion before the first ride so the bull looks alive
+  let idleRaf = 0;
+  function idle() {
+    const t0i = performance.now();
+    const tick = now => {
+      if (state === 'run') return;
+      if (state === 'idle') { const e = (now - t0i) / 1000; view.pose(Math.sin(e * 1.6) * 4, 0.5 + e * 0.35, Math.sin(e * 1.6 + 1) * 3, Math.max(0, Math.sin(e * 3.2)) * 3); }
+      idleRaf = requestAnimationFrame(tick);
+    };
+    idleRaf = requestAnimationFrame(tick);
+  }
 
   function relabel() {
     if (state === 'idle') return;

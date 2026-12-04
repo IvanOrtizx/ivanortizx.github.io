@@ -2,7 +2,7 @@ import { CONFIG } from './config.js?v=5';
 import { ES, DYN } from './i18n.js?v=5';
 import { initBuildForm } from './form.js?v=5';
 import { initScene } from './scene.js?v=5';
-import { initBullGame } from './bullgame.js?v=5';
+import { initBullGame } from './bullgame.js?v=6';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
