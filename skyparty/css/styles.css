@@ -257,3 +257,75 @@ legend { font: 800 1.4rem "Baloo 2"; margin-bottom: 10px; padding: 0; }
 .chat-opts button, .chat-opts a { font: 800 .9rem "Nunito"; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; background: var(--sun); color: var(--ink); text-decoration: none; cursor: pointer; }
 .chat-opts .main { background: var(--pink); color: #fff; }
 .bp-1 img { object-position: 50% 40%; }
+
+/* v4: Build Your Party form */
+.request { background: radial-gradient(900px 400px at 50% 0, var(--sky-l), transparent 70%), var(--paper); }
+.bp-wrap { max-width: 860px; }
+.bp-head { text-align: center; margin-bottom: 32px; }
+.bp-head h2 { font-size: clamp(2.3rem, 5vw, 3.4rem); font-weight: 800; }
+.bp-head p { color: var(--ink-2); font-size: 1.1rem; margin-top: 12px; }
+.bp-form { display: grid; gap: 18px; }
+.bp-card, .bp-step { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 22px; padding: 22px 24px; box-shadow: 0 5px 0 var(--ink); }
+.bp-card { display: grid; gap: 14px; }
+.bp-card h3 { font-size: 1.6rem; font-weight: 800; }
+.bp-step { transition: opacity .2s; }
+.bp-step h3 { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+.step-n { font: 800 .8rem "Nunito"; letter-spacing: .08em; color: var(--sky-d); }
+.bp-step.is-done .step-n::after { content: "  \2713"; color: var(--leaf); }
+.bp-step.is-locked { opacity: .45; box-shadow: 0 3px 0 var(--ink); }
+.bp-step.is-locked .step-msg { opacity: 1; }
+.lock-hit { display: none; position: absolute; inset: 0; border: 0; background: transparent; cursor: not-allowed; border-radius: 22px; }
+.bp-step.is-locked .lock-hit { display: block; }
+.yn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; max-width: 360px; }
+.yn-3 { grid-template-columns: repeat(3, 1fr); max-width: 480px; }
+.yn label, .chips label { position: relative; cursor: pointer; }
+.yn input, .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.yn span { display: flex; align-items: center; justify-content: center; min-height: 52px; border: 2px solid var(--ink); border-radius: 14px; font: 800 1.05rem "Nunito"; background: #fff; }
+.yn input:checked + span { background: var(--pink); color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.yn input:disabled + span { opacity: .5; cursor: not-allowed; }
+.yn input:focus-visible + span, .chips input:focus-visible + span { outline: 3px solid var(--sky-d); outline-offset: 2px; }
+.details { display: grid; gap: 16px; margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--line); animation: open .25s ease; }
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; background: #fff; }
+.chips input:checked + span { background: var(--pink); color: #fff; }
+.chips-multi input:checked + span::before { content: "\2713"; margin-right: 6px; }
+.size-off .chips span { opacity: .4; }
+.check { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 700; cursor: pointer; }
+.check input { width: 22px; height: 22px; min-height: 0; accent-color: var(--pink); }
+.field-num { max-width: 260px; }
+.two .field-num { max-width: none; }
+.hint { font-size: .9rem; color: var(--ink-2); }
+.ast { color: #d61f2c; margin-left: 3px; }
+.step-msg { margin-top: 12px; color: #b3122a; font-weight: 800; }
+.gen-note { margin-top: 12px; background: #fff1c9; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; font-weight: 700; display: inline-block; }
+.invalid input, .invalid select, .invalid textarea, input.invalid, select.invalid, textarea.invalid { border-color: #d61f2c !important; background: #fff3f4; }
+.invalid > .chips span, .yn.invalid span { border-color: #d61f2c; }
+.field.invalid .lbl, .field.invalid label { color: #b3122a; }
+.consent.invalid { color: #b3122a; }
+.money { display: flex; align-items: center; border: 2px solid var(--ink); border-radius: var(--r-sm); background: #fff; padding-left: 14px; }
+.money span { font-weight: 800; }
+.money input { border: 0; min-height: 46px; }
+.invalid .money { border-color: #d61f2c; }
+.upload { display: grid; gap: 8px; justify-items: start; }
+.up-btn { position: relative; overflow: hidden; }
+.up-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
+.thumbs { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.thumbs li { position: relative; width: 96px; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; }
+.thumbs img, .thumbs .pdf { width: 100%; height: 80px; object-fit: cover; display: grid; place-items: center; font-weight: 800; background: var(--sky-l); }
+.thumbs .fname { display: block; font-size: .72rem; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thumbs .rm { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-weight: 800; cursor: pointer; line-height: 1; }
+.up-err { color: #b3122a; font-weight: 700; font-size: .9rem; }
+.bp-done { text-align: center; display: grid; justify-items: center; gap: 14px; background: #fff; border: 2px solid var(--ink); border-radius: 24px; padding: 48px 28px; box-shadow: 0 6px 0 var(--ink); }
+.bp-done h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 800; }
+.bp-done p { color: var(--ink-2); max-width: 36em; }
+.done-note { font-weight: 700; color: var(--ink) !important; }
+.ref { font-size: 1.15rem; } .ref b { font-family: "Baloo 2"; font-size: 1.5rem; color: var(--pink-d); letter-spacing: .04em; }
+.done-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 6px; }
+@media (max-width: 559px) {
+  .bp-card, .bp-step { padding: 18px 16px; }
+  .yn, .yn-3 { max-width: none; }
+  .field-num { max-width: none; }
+  .bp-head { text-align: left; }
+  .done-btns .btn { width: 100%; }
+}

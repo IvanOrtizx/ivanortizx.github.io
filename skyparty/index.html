@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://skypartyrentalsanddecorations.com/img/quince-gold.webp">
 <meta name="theme-color" content="#2e9bf0">
 <link rel="preload" href="fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=3">
+<link rel="stylesheet" href="css/styles.css?v=4">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Sky Party Rentals & Decorations",
 "url":"https://skypartyrentalsanddecorations.com/","telephone":"+1-805-264-4359","image":"https://skypartyrentalsanddecorations.com/img/quince-gold.webp",
@@ -236,106 +236,421 @@
   </section>
 
   <section class="request" id="request" aria-labelledby="reqH">
-    <div class="wrap req-grid">
-      <div class="req-copy">
-        <h2 id="reqH" data-i18n="req.h">Start your party request</h2>
-        <p data-i18n="req.p">It takes 2 minutes. You'll get a text and an email confirming we received it, and we'll contact you within 24 hours to confirm availability and pricing. Sending a request doesn't commit you to anything.</p>
+    <div class="wrap bp-wrap">
+      <div class="bp-head">
+        <h2 id="reqH" data-i18n="bp.h">Build your party</h2>
+        <p data-i18n="bp.p">Answer each category in order. Select "No" to skip a category or "Yes" to customize your equipment and services.</p>
         <p class="req-alt"><span data-i18n="req.alt">Prefer to talk?</span> <a href="sms:+18052644359">(805) 264-4359</a></p>
       </div>
 
-      <form class="req-form" id="reqForm" novalidate>
-        <fieldset>
-          <legend data-i18n="f.you">About you</legend>
-          <div class="field"><label for="fName" data-i18n="f.name">Full name</label><input id="fName" name="name" autocomplete="name" required></div>
-          <div class="two">
-            <div class="field"><label for="fPhone" data-i18n="f.phone">Mobile phone</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(805) 555-0123" required></div>
-            <div class="field"><label for="fEmail" data-i18n="f.email">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" required></div>
+      <form class="bp-form" id="bpForm" novalidate>
+        <!-- Location type -->
+        <div class="bp-card bp-loc">
+          <div class="field" data-req>
+            <label for="fLoc"><span data-i18n="bp.loc">What type of location will your event take place at?</span><span class="ast" aria-hidden="true">*</span></label>
+            <select id="fLoc" name="locationType" required>
+              <option value="" data-i18n="f.choose">Choose one</option>
+              <option value="Private Residence / Backyard" data-i18n="loc.home">Private residence / backyard</option>
+              <option value="Public Park" data-i18n="loc.park">Public park</option>
+              <option value="Salon / Event Venue" data-i18n="loc.venue">Salon / event venue</option>
+              <option value="Other" data-i18n="loc.other">Other</option>
+            </select>
           </div>
-        </fieldset>
+          <div class="field" data-req data-show="locOther" hidden>
+            <label for="fLocOther"><span data-i18n="loc.otherq">Please specify the type of location</span><span class="ast" aria-hidden="true">*</span></label>
+            <input id="fLocOther" name="locationOther">
+          </div>
+        </div>
 
-        <fieldset>
-          <legend data-i18n="f.event">Your event</legend>
-          <div class="three">
-            <div class="field"><label for="fDate" data-i18n="f.date">Event date</label><input id="fDate" name="eventDate" type="date" required></div>
-            <div class="field"><label for="fStart" data-i18n="f.start">Starts</label><input id="fStart" name="startTime" type="time" required></div>
-            <div class="field"><label for="fEnd" data-i18n="f.end">Ends</label><input id="fEnd" name="endTime" type="time"></div>
+        <!-- 1 Tents -->
+        <div class="bp-step" data-step="tents">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.tents">Do you need a tent?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.tents" aria-label="Do you need a tent?">
+            <label><input type="radio" name="ans_tents" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_tents" value="no"><span data-i18n="no">No</span></label>
           </div>
-          <div class="two">
-            <div class="field"><label for="fType" data-i18n="f.type">Type of event</label>
-              <select id="fType" name="eventType" required>
-                <option value="" data-i18n="f.choose">Choose one</option>
-                <option value="Birthday" data-i18n="t.birthday">Birthday</option>
-                <option value="Quinceañera" data-i18n="t.quince">Quinceañera</option>
-                <option value="Baptism" data-i18n="t.baptism">Baptism</option>
-                <option value="Wedding" data-i18n="t.wedding">Wedding</option>
-                <option value="School or church event" data-i18n="t.school">School or church event</option>
-                <option value="Other" data-i18n="t.other">Other</option>
-              </select></div>
-            <div class="field"><label for="fGuests" data-i18n="f.guests">Number of guests</label><input id="fGuests" name="guests" type="number" min="1" inputmode="numeric"></div>
-          </div>
-          <div class="field"><label for="fAddr" data-i18n="f.addr">Event address or city</label><input id="fAddr" name="address" autocomplete="street-address" required></div>
-          <div class="field"><span class="lbl" id="placeLbl" data-i18n="f.place">Where will it be?</span>
-            <div class="seg" role="radiogroup" aria-labelledby="placeLbl">
-              <label><input type="radio" name="place" value="Outdoors" checked><span data-i18n="p.out">Outdoors</span></label>
-              <label><input type="radio" name="place" value="Indoors"><span data-i18n="p.in">Indoors</span></label>
-              <label><input type="radio" name="place" value="Both"><span data-i18n="p.both">Both</span></label>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="tentSize">
+              <span class="lbl"><span data-i18n="tent.size">Tent size</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="tentSize" value="12 ft x 20 ft"><span>12 × 20 ft</span></label>
+                <label><input type="radio" name="tentSize" value="20 ft x 20 ft"><span>20 × 20 ft</span></label>
+                <label><input type="radio" name="tentSize" value="20 ft x 30 ft"><span>20 × 30 ft</span></label>
+                <label><input type="radio" name="tentSize" value="20 ft x 40 ft"><span>20 × 40 ft</span></label>
+              </div>
+              <label class="check"><input type="checkbox" name="tentUnsure" id="tentUnsure"><span data-i18n="tent.unsure">Not sure / recommend a size</span></label>
+            </div>
+            <div class="field field-num" data-req>
+              <label for="fTentQty"><span data-i18n="qty">Quantity</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fTentQty" name="tentQty" type="number" min="1" inputmode="numeric" value="1">
             </div>
           </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 2 Jumpers -->
+        <div class="bp-step" data-step="jumpers">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.jumpers">Do you need a jumper / bounce house?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.jumpers" aria-label="Do you need a jumper / bounce house?">
+            <label><input type="radio" name="ans_jumpers" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_jumpers" value="no"><span data-i18n="no">No</span></label>
+          </div>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="jumperSize">
+              <span class="lbl"><span data-i18n="jump.size">Jumper size</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="jumperSize" value="11 ft x 11 ft"><span>11 × 11 ft</span></label>
+                <label><input type="radio" name="jumperSize" value="13 ft x 13 ft"><span>13 × 13 ft</span></label>
+                <label><input type="radio" name="jumperSize" value="13 ft x 26 ft"><span>13 × 26 ft</span></label>
+              </div>
+            </div>
+            <div class="field field-num" data-req>
+              <label for="fJumpQty"><span data-i18n="qty">Quantity</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fJumpQty" name="jumperQty" type="number" min="1" inputmode="numeric" value="1">
+            </div>
+            <div class="field" data-req data-group="jumperGen">
+              <span class="lbl"><span data-i18n="jump.gen">Do you need a generator for your jumper?</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="jumperGen" value="Yes"><span data-i18n="yes">Yes</span></label>
+                <label><input type="radio" name="jumperGen" value="No"><span data-i18n="no">No</span></label>
+                <label><input type="radio" name="jumperGen" value="Not sure"><span data-i18n="unsure">Not sure</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 3 Mechanical bull -->
+        <div class="bp-step" data-step="bull">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.bull">Do you need a mechanical bull?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.bull" aria-label="Do you need a mechanical bull?">
+            <label><input type="radio" name="ans_bull" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_bull" value="no"><span data-i18n="no">No</span></label>
+          </div>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="bullHours">
+              <span class="lbl"><span data-i18n="bull.hours">How many hours do you need the mechanical bull?</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="bullHours" value="3"><span data-i18n="h3">3 hours (minimum)</span></label>
+                <label><input type="radio" name="bullHours" value="4"><span data-i18n="h4">4 hours</span></label>
+                <label><input type="radio" name="bullHours" value="5"><span data-i18n="h5">5 hours</span></label>
+                <label><input type="radio" name="bullHours" value="6"><span data-i18n="h6">6 hours</span></label>
+                <label><input type="radio" name="bullHours" value="custom"><span data-i18n="hcustom">Custom amount of hours</span></label>
+              </div>
+              <p class="hint" data-i18n="bull.min">Minimum service: 3 hours.</p>
+            </div>
+            <div class="field field-num" data-req data-show="bullCustom" hidden>
+              <label for="fBullCustom"><span data-i18n="bull.customq">Number of hours</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fBullCustom" name="bullCustom" type="number" min="3" inputmode="numeric">
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 4 Tables -->
+        <div class="bp-step" data-step="tables">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.tables">Do you need tables?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.tables" aria-label="Do you need tables?">
+            <label><input type="radio" name="ans_tables" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_tables" value="no"><span data-i18n="no">No</span></label>
+          </div>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="tableType">
+              <span class="lbl"><span data-i18n="tables.type">What type of tables do you need?</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="tableType" value="round"><span data-i18n="t.round">Round tables</span></label>
+                <label><input type="radio" name="tableType" value="rect"><span data-i18n="t.rect">Rectangular tables</span></label>
+                <label><input type="radio" name="tableType" value="both"><span data-i18n="t.both">Both</span></label>
+              </div>
+            </div>
+            <div class="two">
+              <div class="field field-num" data-req data-show="tableRound" hidden>
+                <label for="fTblRound"><span data-i18n="tables.roundq">Quantity of round tables</span><span class="ast" aria-hidden="true">*</span></label>
+                <input id="fTblRound" name="tablesRound" type="number" min="1" inputmode="numeric">
+              </div>
+              <div class="field field-num" data-req data-show="tableRect" hidden>
+                <label for="fTblRect"><span data-i18n="tables.rectq">Quantity of rectangular tables</span><span class="ast" aria-hidden="true">*</span></label>
+                <input id="fTblRect" name="tablesRect" type="number" min="1" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 5 Chairs -->
+        <div class="bp-step" data-step="chairs">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.chairs">Do you need chairs?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.chairs" aria-label="Do you need chairs?">
+            <label><input type="radio" name="ans_chairs" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_chairs" value="no"><span data-i18n="no">No</span></label>
+          </div>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="chairCount">
+              <span class="lbl"><span data-i18n="chairs.q">How many chairs do you need?</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="chairCount" value="25"><span>25</span></label>
+                <label><input type="radio" name="chairCount" value="50"><span>50</span></label>
+                <label><input type="radio" name="chairCount" value="100"><span>100</span></label>
+                <label><input type="radio" name="chairCount" value="150"><span>150</span></label>
+                <label><input type="radio" name="chairCount" value="200"><span>200</span></label>
+                <label><input type="radio" name="chairCount" value="500"><span>500</span></label>
+                <label><input type="radio" name="chairCount" value="custom"><span data-i18n="chairs.custom">Custom quantity</span></label>
+              </div>
+            </div>
+            <div class="field field-num" data-req data-show="chairCustom" hidden>
+              <label for="fChairCustom"><span data-i18n="chairs.customq">Enter the number of chairs you need</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fChairCustom" name="chairCustom" type="number" min="1" inputmode="numeric">
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 6 Tablecloths -->
+        <div class="bp-step" data-step="linens">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.linens">Do you need tablecloths?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.linens" aria-label="Do you need tablecloths?">
+            <label><input type="radio" name="ans_linens" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_linens" value="no"><span data-i18n="no">No</span></label>
+          </div>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="clothType">
+              <span class="lbl"><span data-i18n="cloth.type">What type of tablecloths do you need?</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips" role="radiogroup">
+                <label><input type="radio" name="clothType" value="round"><span data-i18n="c.round">Round</span></label>
+                <label><input type="radio" name="clothType" value="rect"><span data-i18n="c.rect">Rectangular</span></label>
+                <label><input type="radio" name="clothType" value="both"><span data-i18n="t.both">Both</span></label>
+              </div>
+            </div>
+            <div class="two" data-show="clothRound" hidden>
+              <div class="field field-num" data-req>
+                <label for="fClothRound"><span data-i18n="cloth.roundq">Quantity of round tablecloths</span><span class="ast" aria-hidden="true">*</span></label>
+                <input id="fClothRound" name="clothRoundQty" type="number" min="1" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="fClothRoundColor" data-i18n="cloth.roundc">Preferred color(s) for round tablecloths</label>
+                <input id="fClothRoundColor" name="clothRoundColor" data-i18n-attr="placeholder:ph.colors" placeholder="Enter your preferred color(s)">
+              </div>
+            </div>
+            <div class="two" data-show="clothRect" hidden>
+              <div class="field field-num" data-req>
+                <label for="fClothRect"><span data-i18n="cloth.rectq">Quantity of rectangular tablecloths</span><span class="ast" aria-hidden="true">*</span></label>
+                <input id="fClothRect" name="clothRectQty" type="number" min="1" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="fClothRectColor" data-i18n="cloth.rectc">Preferred color(s) for rectangular tablecloths</label>
+                <input id="fClothRectColor" name="clothRectColor" data-i18n-attr="placeholder:ph.colors" placeholder="Enter your preferred color(s)">
+              </div>
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 7 Decorations -->
+        <div class="bp-step" data-step="decor">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.decor">Do you need decorations?</h3>
+          <div class="yn" role="radiogroup" data-i18n-attr="aria-label:q.decor" aria-label="Do you need decorations?">
+            <label><input type="radio" name="ans_decor" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_decor" value="no"><span data-i18n="no">No</span></label>
+          </div>
+          <div class="details" hidden>
+            <div class="field" data-req data-group="decorTypes">
+              <span class="lbl"><span data-i18n="decor.types">What type of decorations do you need?</span><span class="ast" aria-hidden="true">*</span></span>
+              <div class="chips chips-multi">
+                <label><input type="checkbox" name="decorTypes" value="Centerpieces"><span data-i18n="d.center">Centerpieces</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Floral arrangements"><span data-i18n="d.floral">Floral arrangements</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Balloon decorations"><span data-i18n="d.balloon">Balloon decorations</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Backdrop"><span data-i18n="d.backdrop">Backdrop</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Table decorations"><span data-i18n="d.table">Table decorations</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Cake / Dessert table setup"><span data-i18n="d.cake">Cake / dessert table setup</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Entrance decorations"><span data-i18n="d.entrance">Entrance decorations</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Full event decorating"><span data-i18n="d.full">Full event decorating</span></label>
+                <label><input type="checkbox" name="decorTypes" value="Custom request"><span data-i18n="d.custom">Custom request</span></label>
+              </div>
+            </div>
+            <div class="field" data-req data-show="decorCustom" hidden>
+              <label for="fDecorCustom"><span data-i18n="decor.customq">Describe your custom request</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fDecorCustom" name="decorCustom">
+            </div>
+            <div class="two">
+              <div class="field">
+                <label for="fTheme" data-i18n="decor.theme">What is the theme of your event?</label>
+                <input id="fTheme" name="theme" data-i18n-attr="placeholder:ph.theme" placeholder="Enter your event theme">
+              </div>
+              <div class="field">
+                <label for="fDecorColors" data-i18n="decor.colors">What are your preferred colors?</label>
+                <input id="fDecorColors" name="decorColors" data-i18n-attr="placeholder:ph.colors2" placeholder="Enter your preferred colors">
+              </div>
+            </div>
+            <div class="field field-num">
+              <label for="fDecorTables" data-i18n="decor.tables">How many tables need decorations?</label>
+              <input id="fDecorTables" name="decorTables" type="number" min="0" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="fDecorDesc" data-i18n="decor.desc">Describe how you would like your event decorated</label>
+              <textarea id="fDecorDesc" name="decorDesc" rows="3" data-i18n-attr="placeholder:ph.decor" placeholder="Tell us more about your decoration ideas, preferences or special requests."></textarea>
+            </div>
+            <div class="field">
+              <span class="lbl" data-i18n="decor.upload">Upload inspiration photos (optional)</span>
+              <div class="upload" data-upload="inspiration">
+                <label class="btn btn-ink btn-sm up-btn"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple><span data-i18n="up.btn">Select files</span></label>
+                <p class="hint" data-i18n="up.hint">JPG, PNG, WEBP or PDF. Maximum 10 MB per file.</p>
+                <ul class="thumbs"></ul>
+                <p class="up-err" role="alert" hidden></p>
+              </div>
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- 8 Generator -->
+        <div class="bp-step" data-step="generator">
+          <p class="step-n" data-stepn></p>
+          <h3 data-i18n="q.gen">Do you need a generator?</h3>
+          <div class="yn yn-3" role="radiogroup" data-i18n-attr="aria-label:q.gen" aria-label="Do you need a generator?">
+            <label><input type="radio" name="ans_generator" value="yes"><span data-i18n="yes">Yes</span></label>
+            <label><input type="radio" name="ans_generator" value="no"><span data-i18n="no">No</span></label>
+            <label><input type="radio" name="ans_generator" value="unsure"><span data-i18n="unsure">Not sure</span></label>
+          </div>
+          <p class="gen-note" id="genNote" hidden data-i18n="gen.venue">Generator required for this type of event.</p>
+          <div class="details" hidden>
+            <div class="field field-num" data-req>
+              <label for="fGenQty"><span data-i18n="gen.qty">Quantity of generators needed</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fGenQty" name="genQty" type="number" min="1" inputmode="numeric" value="1">
+            </div>
+          </div>
+          <p class="step-msg" role="alert" hidden></p>
+          <button type="button" class="lock-hit" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <!-- Your information -->
+        <div class="bp-card">
+          <h3 data-i18n="info.h">Your information</h3>
+          <div class="field" data-req>
+            <label for="fName"><span data-i18n="f.name">Full name</span><span class="ast" aria-hidden="true">*</span></label>
+            <input id="fName" name="name" autocomplete="name" data-i18n-attr="placeholder:ph.name" placeholder="Enter your full name">
+          </div>
           <div class="two">
-            <div class="field"><label for="fSurface" data-i18n="f.surface">Setup surface</label>
-              <select id="fSurface" name="surface">
-                <option value="" data-i18n="f.choose">Choose one</option>
-                <option value="Grass" data-i18n="s.grass">Grass</option>
-                <option value="Concrete or asphalt" data-i18n="s.concrete">Concrete or asphalt</option>
-                <option value="Dirt or gravel" data-i18n="s.dirt">Dirt or gravel</option>
-                <option value="Indoor floor" data-i18n="s.floor">Indoor floor</option>
-                <option value="Not sure" data-i18n="s.unsure">Not sure</option>
-              </select></div>
-            <div class="field"><label for="fPower" data-i18n="f.power">Power outlet nearby?</label>
-              <select id="fPower" name="power">
-                <option value="" data-i18n="f.choose">Choose one</option>
-                <option value="Yes" data-i18n="yes">Yes</option>
-                <option value="No" data-i18n="no">No</option>
-                <option value="Not sure" data-i18n="s.unsure">Not sure</option>
-              </select></div>
+            <div class="field" data-req>
+              <label for="fEmail"><span data-i18n="f.email">Email address</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fEmail" name="email" type="email" autocomplete="email" data-i18n-attr="placeholder:ph.email" placeholder="Enter your email address">
+            </div>
+            <div class="field" data-req>
+              <label for="fPhone"><span data-i18n="f.phone">Phone number</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" data-i18n-attr="placeholder:ph.phone" placeholder="Enter your phone number">
+            </div>
           </div>
-          <div class="field"><label for="fColors" data-i18n="f.colors">Colors or theme (optional)</label><input id="fColors" name="colors" data-i18n-attr="placeholder:f.colorsph" placeholder="Example: lilac and silver, soccer theme"></div>
-        </fieldset>
+        </div>
 
-        <fieldset>
-          <legend data-i18n="f.items">What do you need?</legend>
-          <div class="checks" id="itemChecks">
-            <label><input type="checkbox" name="items" value="tents"><span data-i18n="item.tents">Tents</span></label>
-            <label><input type="checkbox" name="items" value="tables"><span data-i18n="item.tables">Tables</span></label>
-            <label><input type="checkbox" name="items" value="chairs"><span data-i18n="item.chairs">Chairs &amp; chair covers</span></label>
-            <label><input type="checkbox" name="items" value="linens"><span data-i18n="item.linens">Table cloths &amp; linens</span></label>
-            <label><input type="checkbox" name="items" value="decor"><span data-i18n="item.decor">Decorations &amp; backdrops</span></label>
-            <label><input type="checkbox" name="items" value="bounce"><span data-i18n="item.bounce">Bounce houses</span></label>
-            <label><input type="checkbox" name="items" value="bull"><span data-i18n="item.bull">Mechanical bull</span></label>
-            <label><input type="checkbox" name="items" value="planning"><span data-i18n="item.planning">Event planning</span></label>
+        <!-- Event information -->
+        <div class="bp-card">
+          <h3 data-i18n="ev.h">Tell us about your event</h3>
+          <div class="two">
+            <div class="field" data-req>
+              <label for="fDate"><span data-i18n="f.date">Event date</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fDate" name="eventDate" type="date">
+            </div>
+            <div class="field" data-req>
+              <label for="fType"><span data-i18n="f.type">Type of event</span><span class="ast" aria-hidden="true">*</span></label>
+              <select id="fType" name="eventType">
+                <option value="" data-i18n="f.choose">Choose one</option>
+                <option value="Birthday Party" data-i18n="t.birthday">Birthday party</option>
+                <option value="Wedding / Quinceañera" data-i18n="t.wedq">Wedding / quinceañera</option>
+                <option value="Corporate / Community Event" data-i18n="t.corp">Corporate / community event</option>
+                <option value="School Event" data-i18n="t.school2">School event</option>
+                <option value="Other" data-i18n="t.other">Other</option>
+              </select>
+            </div>
           </div>
-          <div class="field"><label for="fNotes" data-i18n="f.notes">Quantities and details (optional)</label><textarea id="fNotes" name="notes" rows="3" data-i18n-attr="placeholder:f.notesph" placeholder="Example: 10 round tables, 80 chairs with white covers, 1 tent 20x40"></textarea></div>
-          <div class="field"><label for="fSource" data-i18n="f.source">How did you hear about us? (optional)</label>
-            <select id="fSource" name="source">
-              <option value="" data-i18n="f.choose">Choose one</option>
-              <option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="Google">Google</option>
-              <option value="Friend or family" data-i18n="src.friend">A friend or family member</option>
-              <option value="Saw us at an event" data-i18n="src.event">Saw us at an event</option>
-              <option value="Other" data-i18n="t.other">Other</option>
-            </select></div>
-        </fieldset>
+          <div class="field" data-req data-show="typeOther" hidden>
+            <label for="fTypeOther"><span data-i18n="type.otherq">Please specify your event type</span><span class="ast" aria-hidden="true">*</span></label>
+            <input id="fTypeOther" name="eventTypeOther">
+          </div>
+          <div class="field" data-req>
+            <label for="fStreet"><span data-i18n="addr.street">Street address</span><span class="ast" aria-hidden="true">*</span></label>
+            <input id="fStreet" name="street" autocomplete="address-line1" data-i18n-attr="placeholder:ph.addr" placeholder="Enter the full address of your event">
+          </div>
+          <div class="three">
+            <div class="field" data-req>
+              <label for="fCity"><span data-i18n="addr.city">City</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fCity" name="city" autocomplete="address-level2">
+            </div>
+            <div class="field" data-req>
+              <label for="fState"><span data-i18n="addr.state">State</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fState" name="state" autocomplete="address-level1" value="CA">
+            </div>
+            <div class="field" data-req>
+              <label for="fZip"><span data-i18n="addr.zip">ZIP code</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fZip" name="zip" autocomplete="postal-code" inputmode="numeric">
+            </div>
+          </div>
+          <div class="three">
+            <div class="field" data-req>
+              <label for="fGuests"><span data-i18n="f.guests">Estimated number of guests</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fGuests" name="guests" type="number" min="1" inputmode="numeric" data-i18n-attr="placeholder:ph.guests" placeholder="Number of guests">
+            </div>
+            <div class="field" data-req>
+              <label for="fStart"><span data-i18n="f.start">Event start time</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fStart" name="startTime" type="time">
+            </div>
+            <div class="field" data-req>
+              <label for="fEnd"><span data-i18n="f.end">Event end time</span><span class="ast" aria-hidden="true">*</span></label>
+              <input id="fEnd" name="endTime" type="time">
+            </div>
+          </div>
+          <p class="hint" data-i18n="time.hint">Please enter an end time on the same date as your event. The end time must be later than the start time.</p>
+        </div>
 
-        <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
-        <label class="consent"><input type="checkbox" name="consent" id="fConsent" required><span data-i18n="f.consent">I agree to receive texts and emails from Sky Party Rentals about my request. Message and data rates may apply. Reply STOP to opt out.</span></label>
-        <p class="form-msg" id="formMsg" role="alert" hidden></p>
-        <button class="btn btn-pink btn-lg" type="submit" id="reqBtn" data-i18n="f.send">Send my request</button>
+        <!-- Additional details -->
+        <div class="bp-card">
+          <h3 data-i18n="add.h">Additional request details</h3>
+          <div class="field">
+            <label for="fNotes" data-i18n="add.notes">Additional event details (optional)</label>
+            <textarea id="fNotes" name="notes" rows="4" data-i18n-attr="placeholder:ph.notes" placeholder="Is there anything else we should know about your event? Please include any additional requests, special instructions or important details."></textarea>
+          </div>
+          <div class="field field-num" data-req>
+            <label for="fBudget"><span data-i18n="add.budget">Estimated event budget (USD)</span><span class="ast" aria-hidden="true">*</span></label>
+            <div class="money"><span aria-hidden="true">$</span><input id="fBudget" name="budget" type="number" min="1" step="1" inputmode="numeric" data-i18n-attr="placeholder:ph.budget" placeholder="Enter your estimated budget"></div>
+          </div>
+          <div class="field">
+            <span class="lbl" data-i18n="add.files">Additional attachments (optional)</span>
+            <div class="upload" data-upload="attachments">
+              <label class="btn btn-ink btn-sm up-btn"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple><span data-i18n="up.btn">Select files</span></label>
+              <p class="hint" data-i18n="up.hint">JPG, PNG, WEBP or PDF. Maximum 10 MB per file.</p>
+              <ul class="thumbs"></ul>
+              <p class="up-err" role="alert" hidden></p>
+            </div>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+          <label class="consent" data-req><input type="checkbox" name="consent" id="fConsent"><span data-i18n="f.consent">I agree to receive texts and emails from Sky Party Rentals about my request. Message and data rates may apply. Reply STOP to opt out.</span></label>
+          <p class="form-msg" id="formMsg" role="alert" hidden></p>
+          <button class="btn btn-pink btn-lg" type="submit" id="reqBtn" data-i18n="f.send">Submit quote request</button>
+        </div>
       </form>
 
-      <div class="req-done" id="reqDone" hidden tabindex="-1">
+      <div class="bp-done" id="reqDone" hidden tabindex="-1">
         <div class="done-badge" aria-hidden="true">&#10003;</div>
-        <h2 data-i18n="done.h">Request received!</h2>
-        <p data-i18n="done.p">We sent you a text and an email to confirm. You'll get your quote within 24 hours.</p>
-        <button class="btn btn-ink" type="button" id="reqAgain" data-i18n="done.again">Send another request</button>
+        <h2 data-i18n="done.h">Thank you! Your request has been received.</h2>
+        <p data-i18n="done.p">Our team will review your event details and contact you within 24 hours to confirm availability and provide additional information regarding your quote.</p>
+        <p class="done-note" data-i18n="done.note">Please note that your reservation is not confirmed until our team has reviewed and approved your request.</p>
+        <p class="ref"><span data-i18n="done.ref">Reference number:</span> <b id="refNum"></b></p>
+        <div class="done-btns">
+          <a class="btn btn-pink" href="#rentals" id="contShop" data-i18n="done.shop">Continue shopping</a>
+          <a class="btn btn-ink" href="#top" id="goHome" data-i18n="done.home">Return to homepage</a>
+        </div>
       </div>
     </div>
   </section>
@@ -370,6 +685,6 @@
 
 <dialog class="lightbox" id="lightbox"><button type="button" class="lb-x" aria-label="Close">&times;</button><img alt=""></dialog>
 
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>
