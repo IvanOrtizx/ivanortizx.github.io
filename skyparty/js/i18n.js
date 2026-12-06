@@ -1,5 +1,12 @@
 // Spanish strings. English lives in the HTML.
 export const ES = {
+  'cta.request': 'Empezar mi solicitud', 'bull.p3': 'Nuestro toro mecánico convierte cualquier fiesta en un show. Niños, jóvenes y adultos se turnan mientras todos animan, y cada caída termina en un aro inflable suave.',
+  'b3.saddle': 'Montura y cuerda', 'b3.base': 'Base giratoria', 'b3.ring': 'Aro inflable suave', 'b3.hint': 'Arrastra para girar el toro',
+  'b3.t0': 'Nuestro toro mecánico', 'b3.d0': 'Gíralo y toca las etiquetas para ver cómo funciona. Luego presiona el botón para verlo sacudirse.',
+  'b3.t1': 'Montura y cuerda', 'b3.d1': 'Quien monta se agarra de la cuerda con una mano y levanta la otra. La montura acolchada le da buen agarre.',
+  'b3.t2': 'Base giratoria', 'b3.d2': 'La base hace que el toro gire y se sacuda. La velocidad se ajusta para cada persona: suave para los niños y más rápida para los adultos.',
+  'b3.t3': 'Aro inflable suave', 'b3.d3': 'Un aro inflable rodea el toro, así cada caída es suave y todos pueden verlo de cerca.',
+  'b3.buck': 'Verlo sacudirse', 'b3.spin': 'Girar solo',
   'cta.build': 'Arma mi fiesta', 'hero.hint': 'Toca los íconos o el patio para armar tu fiesta. Lo que elijas se agrega al formulario de solicitud.',
   'ib.chairs': 'Sillas', 'ib.linens': 'Manteles', 'ib.decor': 'Decoración',
   'bull.p2': 'Nuestro toro mecánico convierte cualquier fiesta en un show. Pruébalo aquí mismo: gira, se sacude y no se deja fácil. Luego imagina el de verdad en tu fiesta, con todos gritando y animando.',
@@ -53,7 +60,7 @@ export const ES = {
   'skip': 'Saltar al contenido',
   'nav.rentals': 'Alquileres', 'nav.how': 'Cómo funciona', 'nav.events': 'Eventos', 'nav.request': 'Solicitud',
   'menu': 'Menú',
-  'cta.text': 'Escríbenos', 'cta.request': 'Empezar mi solicitud', 'cta.see': 'Ver alquileres',
+  'cta.text': 'Escríbenos', 'cta.see': 'Ver alquileres',
   'hero.kicker': 'Santa Maria, CA · We speak English',
   'hero.h1': '¿Planeando una fiesta? <span>¡Empieza aquí!</span>',
   'hero.lede': 'Escoge los alquileres y servicios que necesitas para tu evento. Envía tu solicitud y te contactaremos para confirmar disponibilidad y precio.',

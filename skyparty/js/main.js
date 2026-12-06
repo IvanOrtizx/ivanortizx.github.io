@@ -1,8 +1,7 @@
-import { CONFIG } from './config.js?v=5';
-import { ES, DYN } from './i18n.js?v=5';
-import { initBuildForm } from './form.js?v=5';
-import { initScene } from './scene.js?v=5';
-import { initBullGame } from './bullgame.js?v=6';
+import { CONFIG } from './config.js?v=7';
+import { ES, DYN } from './i18n.js?v=7';
+import { initBuildForm } from './form.js?v=7';
+import { initBullView } from './bullview.js?v=7';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -102,6 +101,18 @@ function initGallery() {
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 }
 
+/* ---------------- hero slideshow ---------------- */
+function initSlides() {
+  const slides = $$('.slide'); if (slides.length < 2) return;
+  const dots = $('.slide-dots');
+  slides.forEach(() => dots.append(document.createElement('i')));
+  let i = 0;
+  const show = n => { slides[i].classList.remove('is-on'); dots.children[i].classList.remove('on'); i = n; slides[i].classList.add('is-on'); dots.children[i].classList.add('on'); };
+  dots.children[0].classList.add('on');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => { if (!document.hidden) show((i + 1) % slides.length); }, 4500);
+}
+
 /* ---------------- boot ---------------- */
 snapshot();
 const q = new URLSearchParams(location.search).get('lang');
@@ -110,7 +121,7 @@ $$('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.da
 initMenu();
 initChat();
 initGallery();
-const sc = initScene({ t });
-const bg = initBullGame({ t, store });
+const bv = initBullView({ tr: k => ES[k] ?? EN[k] ?? k, lang: () => lang });
+initSlides();
 const bp = initBuildForm({ t, getLang: () => lang, todayLA, api });
-document.addEventListener('langchange', () => { bp.relabel && bp.relabel(); sc.relabel && sc.relabel(); bg.relabel && bg.relabel(); });
+document.addEventListener('langchange', () => { bp.relabel && bp.relabel(); bv.relabel && bv.relabel(); });

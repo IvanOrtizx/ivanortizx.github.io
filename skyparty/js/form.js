@@ -1,6 +1,6 @@
 // "Build Your Party" request form: 8 Yes/No steps that unlock in order,
 // customer and event details, uploads, validation and the confirmation view.
-import { CONFIG } from './config.js?v=5';
+import { CONFIG } from './config.js?v=7';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
