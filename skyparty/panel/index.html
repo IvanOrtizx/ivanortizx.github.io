@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner panel | Sky Party Rentals &amp; Decorations</title>
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="panel.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../"><img src="../img/logo.webp" alt="Sky Party Rentals & Decorations, go to the website" width="720" height="500"></a>
+  <p class="top-t" data-t="title">Owner panel</p>
+  <span class="demo-tag" data-t="demoTag">Demo</span>
+  <div class="lang" role="group" aria-label="Language / Idioma">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  </div>
+</header>
+
+<!-- Login (demo) -->
+<main id="login" class="login">
+  <div class="login-card">
+    <h1 data-t="loginH">Welcome back</h1>
+    <p data-t="loginP">This is a demo of the private panel. In the real version the owner signs in with her own password.</p>
+    <button type="button" class="btn btn-pink" id="enterDemo" data-t="enterDemo">Open the demo panel</button>
+  </div>
+</main>
+
+<main id="app" hidden>
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="requests" aria-selected="true"><span data-t="tabRequests">Requests</span> <b class="pill" id="newCount"></b></button>
+    <button type="button" role="tab" data-tab="calendar" aria-selected="false" data-t="tabCalendar">Calendar</button>
+    <button type="button" role="tab" data-tab="inventory" aria-selected="false" data-t="tabInventory">Inventory</button>
+    <button type="button" role="tab" data-tab="assistant" aria-selected="false" data-t="tabAssistant">AI assistant</button>
+  </nav>
+
+  <!-- Requests -->
+  <section class="tab" id="tab-requests">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <input type="search" id="q" data-tp="search" placeholder="Search by name, phone or reference">
+      <div class="chips" id="filters"></div>
+    </div>
+    <div class="layout">
+      <ul class="list" id="list"></ul>
+      <article class="detail" id="detail" tabindex="-1"></article>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section class="tab" id="tab-calendar" hidden>
+    <div class="cal-head">
+      <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month">&#8249;</button>
+      <h2 id="calTitle"></h2>
+      <button type="button" class="icon-btn" id="calNext" aria-label="Next month">&#8250;</button>
+      <p class="legend"><span class="lg booked"></span><span data-t="lgBooked">Booked</span> <span class="lg pending"></span><span data-t="lgPending">Pending</span> <span class="lg blocked"></span><span data-t="lgBlocked">Blocked</span></p>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="day" id="day"></div>
+  </section>
+
+  <!-- Inventory -->
+  <section class="tab" id="tab-inventory" hidden>
+    <div class="inv-head">
+      <label for="invDate" data-t="invDate">Availability for</label>
+      <input type="date" id="invDate">
+    </div>
+    <p class="hint" data-t="invHint">How many of each item you own, and how many are still free on the chosen date. Booked and pending requests are counted.</p>
+    <table class="inv" id="inv"></table>
+  </section>
+
+  <!-- Assistant -->
+  <section class="tab" id="tab-assistant" hidden>
+    <div class="chat">
+      <div class="chat-log" id="aiLog" aria-live="polite"></div>
+      <div class="ai-quick" id="aiQuick"></div>
+      <form class="ai-form" id="aiForm"><input id="aiInput" data-tp="aiPh" placeholder="Ask about a request, a date or an item"><button class="btn btn-pink" data-t="send">Send</button></form>
+      <p class="hint" data-t="aiNote">Demo: answers use sample prices. In the final version the assistant uses AI and knows your real prices, packages and policies.</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="dlg" class="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 id="dlgTitle"></h3>
+    <div id="dlgBody"></div>
+    <div class="dlg-btns"><button value="cancel" class="btn btn-ghost" data-t="cancel">Cancel</button><button value="ok" class="btn btn-pink" id="dlgOk"></button></div>
+  </form>
+</dialog>
+
+<script type="module" src="panel.js?v=1"></script>
+</body>
+</html>

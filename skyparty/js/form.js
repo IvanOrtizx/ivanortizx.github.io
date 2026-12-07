@@ -288,7 +288,13 @@ export function initBuildForm({ t, getLang, todayLA, api }) {
         if (!data || data.ok === false) throw new Error('rejected');
         ref = data.ref || ref;
       } else {
-        await new Promise(r => setTimeout(r, 800)); // preview mode: nothing is saved
+        // preview mode: keep the request in this browser so the demo panel (/panel) can show it
+        await new Promise(r => setTimeout(r, 800));
+        try {
+          const list = JSON.parse(localStorage.getItem('sp-demo-requests') || '[]');
+          list.unshift({ ...payload(), ref, created: new Date().toISOString(), status: 'new', inspiration: files.inspiration.length });
+          localStorage.setItem('sp-demo-requests', JSON.stringify(list.slice(0, 30)));
+        } catch { /* storage not available */ }
       }
       $('#refNum').textContent = ref;
       form.hidden = true; $('.bp-head').hidden = true;
