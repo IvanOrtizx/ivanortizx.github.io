@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://skypartyrentalsanddecorations.com/img/quince-gold.webp">
 <meta name="theme-color" content="#2e9bf0">
 <link rel="preload" href="fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=7">
+<link rel="stylesheet" href="css/styles.css?v=9">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Sky Party Rentals & Decorations",
 "url":"https://skypartyrentalsanddecorations.com/","telephone":"+1-805-264-4359","image":"https://skypartyrentalsanddecorations.com/img/quince-gold.webp",
@@ -295,26 +295,17 @@
       <div class="bull3d" id="bull3d">
         <div class="b3-stage" id="b3Stage">
           <img class="b3-poster" src="img/bull-ring.webp" alt="Our mechanical bull inside its inflatable ring" width="1100" height="1100">
-          <button type="button" class="b3-label" data-part="saddle" hidden><span class="b3-dot"></span><span data-i18n="b3.saddle">Saddle and rope</span></button>
-          <button type="button" class="b3-label" data-part="base" hidden><span class="b3-dot"></span><span data-i18n="b3.base">Spinning base</span></button>
-          <button type="button" class="b3-label" data-part="ring" hidden><span class="b3-dot"></span><span data-i18n="b3.ring">Soft inflatable ring</span></button>
           <p class="b3-hint" data-i18n="b3.hint">Drag to turn the bull</p>
-        </div>
-        <div class="b3-info" id="b3Info" aria-live="polite">
-          <b id="b3Title" data-i18n="b3.t0">Our mechanical bull</b>
-          <p id="b3Text" data-i18n="b3.d0">Turn it around and tap the labels to see how it works. Then press the button to watch it buck.</p>
-        </div>
-        <div class="b3-btns">
-          <button type="button" class="btn btn-sun" id="b3Buck" data-i18n="b3.buck">Make it buck</button>
-          <button type="button" class="btn btn-ghost" id="b3Spin" aria-pressed="true" data-i18n="b3.spin">Auto-spin</button>
         </div>
       </div>
     </div>
-      <div class="wrap bull-row">
-      <figure><img src="img/bull-night.webp" alt="A rider in a cowboy hat on the bull at a night party" loading="lazy" width="1100" height="1100"></figure>
-      <figure><img src="img/bull-ride-1.webp" alt="A guest riding the mechanical bull with one arm up" loading="lazy" width="1100" height="1100"></figure>
-      <figure><img src="img/bull-ride-2.webp" alt="A rider holding on as the bull spins" loading="lazy" width="1100" height="1100"></figure>
-      <figure><img src="img/bull-ride-3.webp" alt="A rider on the bull at an outdoor event" loading="lazy" width="1100" height="1100"></figure>
+    <p class="wrap bull-row-t" data-i18n="bull.photos">Real photos from our parties. Tap a photo to see it bigger.</p>
+    <div class="wrap bull-row" id="bullPhotos">
+      <button type="button" class="bp-ph"><img src="img/bull-ring.webp" alt="Our mechanical bull inside its inflatable ring" loading="lazy" width="1100" height="1100"></button>
+      <button type="button" class="bp-ph"><img src="img/bull-night.webp" alt="A rider in a cowboy hat on the bull at a night party" loading="lazy" width="1100" height="1100"></button>
+      <button type="button" class="bp-ph"><img src="img/bull-ride-1.webp" alt="A guest riding the mechanical bull with one arm up" loading="lazy" width="1100" height="1100"></button>
+      <button type="button" class="bp-ph"><img src="img/bull-ride-2.webp" alt="A rider holding on as the bull spins" loading="lazy" width="1100" height="1100"></button>
+      <button type="button" class="bp-ph"><img src="img/bull-ride-3.webp" alt="A rider on the bull at an outdoor event" loading="lazy" width="1100" height="1100"></button>
     </div>
 </section>
 
@@ -919,8 +910,8 @@
   <div class="chat-opts" id="chatOpts"></div>
 </section>
 
-<dialog class="lightbox" id="lightbox"><button type="button" class="lb-x" aria-label="Close">&times;</button><img alt=""></dialog>
+<dialog class="lightbox" id="lightbox"><button type="button" class="lb-x" aria-label="Close">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="Previous photo" hidden>&#8249;</button><img alt=""><button type="button" class="lb-nav lb-next" aria-label="Next photo" hidden>&#8250;</button></dialog>
 
-<script type="module" src="js/main.js?v=8"></script>
+<script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>

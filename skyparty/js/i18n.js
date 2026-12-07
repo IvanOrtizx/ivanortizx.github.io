@@ -1,7 +1,7 @@
 // Spanish strings. English lives in the HTML.
 export const ES = {
   'cta.request': 'Empezar mi solicitud', 'bull.p3': 'Nuestro toro mecánico convierte cualquier fiesta en un show. Niños, jóvenes y adultos se turnan mientras todos animan, y cada caída termina en un aro inflable suave.',
-  'b3.saddle': 'Montura y cuerda', 'b3.base': 'Base giratoria', 'b3.ring': 'Aro inflable suave', 'b3.hint': 'Arrastra para girar el toro',
+  'b3.saddle': 'Montura y cuerda', 'b3.base': 'Base giratoria', 'b3.ring': 'Aro inflable suave', 'b3.hint': 'Arrastra para girar el toro', 'bull.photos': 'Fotos reales de nuestras fiestas. Toca una foto para verla más grande.',
   'b3.t0': 'Nuestro toro mecánico', 'b3.d0': 'Gíralo y toca las etiquetas para ver cómo funciona. Luego presiona el botón para verlo sacudirse.',
   'b3.t1': 'Montura y cuerda', 'b3.d1': 'Quien monta se agarra de la cuerda con una mano y levanta la otra. La montura acolchada le da buen agarre.',
   'b3.t2': 'Base giratoria', 'b3.d2': 'La base hace que el toro gire y se sacuda. La velocidad se ajusta para cada persona: suave para los niños y más rápida para los adultos.',

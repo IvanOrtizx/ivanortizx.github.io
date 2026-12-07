@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js?v=7';
 import { ES, DYN } from './i18n.js?v=7';
-import { initBuildForm } from './form.js?v=8';
-import { initBullView } from './bullview.js?v=7';
+import { initBuildForm } from './form.js?v=9';
+import { initBullView } from './bullview.js?v=9';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -93,10 +93,18 @@ function initChat() {
 
 /* ---------------- gallery ---------------- */
 function initGallery() {
-  const dlg = $('#lightbox'), img = $('img', dlg);
-  $$('.g').forEach(g => g.addEventListener('click', () => {
-    const src = $('img', g); img.src = src.src; img.alt = src.alt; dlg.showModal();
-  }));
+  const dlg = $('#lightbox'), img = $('img', dlg), prev = $('.lb-prev', dlg), next = $('.lb-next', dlg);
+  let set = [], i = 0;
+  const show = n => { i = (n + set.length) % set.length; img.src = set[i].src; img.alt = set[i].alt; };
+  const open = (imgs, n) => { set = imgs; prev.hidden = next.hidden = set.length < 2; show(n); if (!dlg.open) dlg.showModal(); };
+  $$('.g').forEach(g => g.addEventListener('click', () => open([$('img', g)], 0)));
+  const bull = $$('#bullPhotos .bp-ph img');
+  bull.forEach((im, n) => im.parentElement.addEventListener('click', () => open(bull, n)));
+  prev.addEventListener('click', () => show(i - 1)); next.addEventListener('click', () => show(i + 1));
+  dlg.addEventListener('keydown', e => { if (set.length > 1 && e.key === 'ArrowLeft') show(i - 1); if (set.length > 1 && e.key === 'ArrowRight') show(i + 1); });
+  let x0 = null;
+  img.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  img.addEventListener('touchend', e => { if (x0 === null || set.length < 2) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
   $('.lb-x', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 }
@@ -121,7 +129,7 @@ $$('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.da
 initMenu();
 initChat();
 initGallery();
-const bv = initBullView({ tr: k => ES[k] ?? EN[k] ?? k, lang: () => lang });
+initBullView();
 initSlides();
 const bp = initBuildForm({ t, getLang: () => lang, todayLA, api });
-document.addEventListener('langchange', () => { bp.relabel && bp.relabel(); bv.relabel && bv.relabel(); });
+document.addEventListener('langchange', () => { bp.relabel && bp.relabel(); });

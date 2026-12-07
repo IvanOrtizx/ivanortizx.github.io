@@ -476,3 +476,21 @@ legend { font: 800 1.4rem "Baloo 2"; margin-bottom: 10px; padding: 0; }
   .hero-stage::after { background: linear-gradient(180deg, rgba(30,27,58,0) 0%, rgba(30,27,58,.35) 30%, rgba(30,27,58,.88) 62%, rgba(30,27,58,.96) 100%); }
   .hero-stage { min-height: 760px; }
 }
+
+/* v9: realistic bull + photo strip */
+.b3-stage { background: radial-gradient(120% 90% at 50% 35%, #3b3672 0%, #221e45 70%); aspect-ratio: 5 / 4; }
+.b3-hint { background: rgba(0,0,0,.35); }
+.bull-row { grid-template-columns: repeat(5, 1fr); margin-top: 12px; }
+.bull-row-t { margin-top: 36px; margin-bottom: 0; color: rgba(255,255,255,.85); font-weight: 700; }
+.bp-ph { padding: 0; margin: 0; border: 3px solid #fff; border-radius: 18px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; background: #221e45; transition: transform .2s; }
+.bp-ph:hover { transform: translateY(-3px); }
+.bp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lightbox { overflow: visible; }
+.lb-x { z-index: 2; }
+.lb-nav { position: absolute; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; z-index: 2; }
+.lb-prev { left: 8px; } .lb-next { right: 8px; }
+@media (max-width: 899px) {
+  .bull-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 6px; }
+  .bp-ph { flex: 0 0 62%; scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .bp-ph { transition: none; } }
