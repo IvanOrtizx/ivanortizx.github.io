@@ -17,7 +17,7 @@ const T = {
     search: 'Search by name, phone or reference', all: 'All', send: 'Send', cancel: 'Cancel',
     lgBooked: 'Booked', lgPending: 'Pending', lgBlocked: 'Blocked', invDate: 'Availability for',
     invHint: 'How many of each item you own, and how many are still free on the chosen date. Booked and pending requests are counted.',
-    aiPh: 'Ask about a request, a date or an item', aiNote: 'Demo: answers use sample prices. In the final version the assistant uses AI and knows your real prices, packages and policies.',
+    aiPh: 'Ask about a request, a date or an item', aiNote: 'Demo: estimates use your current rental prices. Generator, decorations, delivery and travel are added per event. In the final version the assistant uses AI and also knows your packages and policies.',
     st: { new: 'New', quoted: 'Quote sent', contract: 'Contract sent', signed: 'Signed', deposit: 'Deposit requested', booked: 'Booked', cancelled: 'Cancelled' },
     stats: ['New requests', 'Waiting on client', 'Booked this month', 'Events next 7 days'],
     pick: 'Choose a request to see the details.', none: 'No requests here yet.',
@@ -47,7 +47,7 @@ const T = {
     ai_week: 'Events from {a} to {b}:', ai_weekNone: 'Nothing booked or pending between {a} and {b}.',
     ai_free: '{date}: {n} event(s) already scheduled.', ai_freeYes: '{date} is free. Nothing booked or pending yet.', ai_blocked: '{date} is blocked in your calendar.',
     ai_inv: 'Free that day: {list}.', ai_help: 'Try: "estimate SKYP-1042", "is Dec 20 free?" or "what\'s booked this weekend?"',
-    delivery: 'Delivery and setup', sample: 'sample prices'
+    delivery: 'delivery and travel', sample: 'Add the price of'
   },
   es: {
     title: 'Panel de la dueña', demoTag: 'Demo', loginH: 'Bienvenida', loginP: 'Esta es una demostración del panel privado. En la versión real la dueña entra con su propia contraseña.',
@@ -55,7 +55,7 @@ const T = {
     search: 'Buscar por nombre, teléfono o referencia', all: 'Todas', send: 'Enviar', cancel: 'Cancelar',
     lgBooked: 'Reservado', lgPending: 'Pendiente', lgBlocked: 'Bloqueado', invDate: 'Disponibilidad para el',
     invHint: 'Cuántos tienes de cada artículo y cuántos quedan libres en la fecha elegida. Se cuentan las solicitudes reservadas y pendientes.',
-    aiPh: 'Pregunta por una solicitud, una fecha o un artículo', aiNote: 'Demo: las respuestas usan precios de ejemplo. En la versión final el asistente usa IA y conoce tus precios, paquetes y políticas reales.',
+    aiPh: 'Pregunta por una solicitud, una fecha o un artículo', aiNote: 'Demo: los estimados usan tus precios actuales de alquiler. Generador, decoración, entrega y viaje se suman según el evento. En la versión final el asistente usa IA y también conoce tus paquetes y políticas.',
     st: { new: 'Nueva', quoted: 'Cotización enviada', contract: 'Contrato enviado', signed: 'Firmado', deposit: 'Depósito solicitado', booked: 'Reservado', cancelled: 'Cancelada' },
     stats: ['Solicitudes nuevas', 'Esperando al cliente', 'Reservados este mes', 'Eventos próximos 7 días'],
     pick: 'Escoge una solicitud para ver los detalles.', none: 'Todavía no hay solicitudes aquí.',
@@ -85,7 +85,7 @@ const T = {
     ai_week: 'Eventos del {a} al {b}:', ai_weekNone: 'No hay nada reservado ni pendiente entre el {a} y el {b}.',
     ai_free: '{date}: ya hay {n} evento(s) programado(s).', ai_freeYes: 'El {date} está libre. Todavía no hay nada reservado ni pendiente.', ai_blocked: 'El {date} está bloqueado en tu calendario.',
     ai_inv: 'Libres ese día: {list}.', ai_help: 'Prueba: "estimar SKYP-1042", "¿está libre el 20 de diciembre?" o "¿qué hay este fin de semana?"',
-    delivery: 'Entrega y montaje', sample: 'precios de ejemplo'
+    delivery: 'entrega y viaje', sample: 'Falta sumar el precio de'
   }
 };
 let lang = store.get('sp-panel-lang', (navigator.language || '').startsWith('es') ? 'es' : 'en');
@@ -146,8 +146,9 @@ const INVENTORY = [
   { key: 'chairs', en: 'Chairs', es: 'Sillas', own: 400 }, { key: 'cloth-round', en: 'Round tablecloths', es: 'Manteles redondos', own: 60 },
   { key: 'cloth-rect', en: 'Rectangular tablecloths', es: 'Manteles rectangulares', own: 80 }, { key: 'generator', en: 'Generators', es: 'Generadores', own: 3 }
 ];
-const PRICES = { 'tent-12x20': 250, 'tent-20x20': 350, 'tent-20x30': 450, 'tent-20x40': 550, 'jump-11x11': 120, 'jump-13x13': 150, 'jump-13x26': 250,
-  bullBase: 350, bullExtraHour: 100, 'table-round': 10, 'table-rect': 10, chairs: 2.5, 'cloth-round': 10, 'cloth-rect': 10, decorBase: 300, decorTable: 15, generator: 100, delivery: 75 };
+// Real starting prices from Sky Party (Dec 2026). Generator, delivery and travel are set per event.
+const PRICES = { 'tent-12x20': 150, 'tent-20x20': 160, 'tent-20x30': 180, 'tent-20x40': 200, 'jump-11x11': 80, 'jump-13x13': 100, 'jump-13x26': 130,
+  bullHour: 100, bullMin: 3, 'table-round': 10, 'table-rect': 6, chairs: 1, 'cloth-round': 12, 'cloth-rect': 10 };
 
 /* ---------------- state ---------------- */
 let state = store.get('sp-panel-state', { changes: {}, blocked: [], own: {} });
@@ -382,14 +383,17 @@ function estimate(r) {
   const s = r.selections || {}, rows = [], P = PRICES, add = (label, amount) => { if (amount) rows.push([label, amount]); };
   const L = t('sel');
   for (const [k, n] of Object.entries(usage(r))) {
-    if (k === 'bull') { const h = Number(s.bull.hours) || 3; add(`${L.bull} (${h} ${t('hours')})`, P.bullBase + Math.max(0, h - 3) * P.bullExtraHour); continue; }
+    if (k === 'bull') { const h = Math.max(P.bullMin, Number(s.bull.hours) || P.bullMin); add(`${L.bull} (${h} ${t('hours')})`, P.bullHour * h); continue; }
     const it = INVENTORY.find(i => i.key === k); if (!it || !P[k]) continue;
     add(`${it[lang]} × ${n}`, P[k] * n);
   }
-  if (s.decorations) add(`${L.decorations}${s.decorations.tables ? ` (${s.decorations.tables})` : ''}`, P.decorBase + (Number(s.decorations.tables) || 0) * P.decorTable);
-  add(t('delivery'), P.delivery);
+  const extra = [];
+  if (s.decorations) extra.push(L.decorations);
+  if (usage(r).generator) extra.push(L.generator);
+  extra.push(t('delivery'));
+  rows.extra = extra;
   const total = rows.reduce((a, [, v]) => a + v, 0);
-  return { rows, total };
+  return { rows, total, extra: rows.extra };
 }
 function aiSay(html, me) {
   const m = document.createElement('div'); m.className = 'msg ' + (me ? 'me' : 'ai'); m.innerHTML = html;
@@ -414,7 +418,7 @@ function aiAsk(q) {
       if (!r) return aiSay(esc(t('ai_help')));
       const e = estimate(r), dep = Math.round(e.total * 0.3 / 10) * 10;
       aiSay(`${esc(fill(t('ai_est'), { ref: r.ref, name: r.name, date: fDate(r.eventDate, false) }))}<table>${e.rows.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${money(v)}</td></tr>`).join('')}
-        <tr><td><b>${esc(t('ai_total'))}</b></td><td>${money(e.total)}</td></tr><tr><td>${esc(t('ai_dep'))}</td><td>${money(dep)}</td></tr><tr><td>${esc(t('ai_budget'))}</td><td>${money(r.budget)}</td></tr></table><small>(${esc(t('sample'))})</small>`);
+        <tr><td><b>${esc(t('ai_total'))}</b></td><td>${money(e.total)}</td></tr><tr><td>${esc(t('ai_dep'))}</td><td>${money(dep)}</td></tr><tr><td>${esc(t('ai_budget'))}</td><td>${money(r.budget)}</td></tr></table><small>${esc(t('sample'))}: ${esc(e.extra.join(', '))}</small>`);
       return;
     }
     if (/weekend|fin de semana|booked|reservad/i.test(q)) {

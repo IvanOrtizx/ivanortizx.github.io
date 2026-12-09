@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://skypartyrentalsanddecorations.com/img/quince-gold.webp">
 <meta name="theme-color" content="#2e9bf0">
 <link rel="preload" href="fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/styles.css?v=10">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Sky Party Rentals & Decorations",
 "url":"https://skypartyrentalsanddecorations.com/","telephone":"+1-805-264-4359","image":"https://skypartyrentalsanddecorations.com/img/quince-gold.webp",
@@ -27,9 +27,10 @@
 
 <header class="site-header">
   <div class="wrap head-row">
-    <a class="brand" href="#top" aria-label="Sky Party Rentals & Decorations"><img src="img/logo.webp" alt="Sky Party Rentals & Decorations" width="720" height="500"></a>
+    <a class="brand" href="#top"><span class="brand-1">Sky Party</span> <span class="brand-2">Rentals &amp; Decorations</span></a>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="#rentals" data-i18n="nav.rentals">Rentals</a>
+      <a href="#prices" data-i18n="nav.prices">Prices</a>
       <a href="#how" data-i18n="nav.how">How it works</a>
       <a href="#events" data-i18n="nav.events">Past events</a>
       <a href="#request" data-i18n="nav.request">Request</a>
@@ -181,11 +182,19 @@
     </div>
   </section>
 
+  <section class="about" id="about" aria-labelledby="aboutH">
+    <div class="wrap about-in">
+      <h2 id="aboutH" data-i18n="about.h">About Sky Party Rentals &amp; Decorations</h2>
+      <p data-i18n="about.p1">Sky Party Rentals &amp; Decorations provides party and event rentals for birthdays, celebrations, churches, venues and special events. We offer tents, jumpers, mechanical bull rentals, tables, chairs, tablecloths, decorations, centerpieces and more.</p>
+      <p data-i18n="about.p2">We provide different rental sizes and options to help you set up your event at a home, private property, salon or event venue.</p>
+    </div>
+  </section>
+
   <section class="rentals" id="rentals" aria-labelledby="rentalsH">
     <div class="wrap">
       <div class="sec-head">
         <h2 id="rentalsH" data-i18n="rentals.h">What you can rent</h2>
-        <p data-i18n="rentals.p">Tap "Add to my request" on everything you need. Prices depend on your date, items and location, so we quote each party personally.</p>
+        <p data-i18n="rentals.p">Tap "Add to my request" on everything you need. You can see our prices below.</p>
       </div>
       <ul class="cards" id="cards">
         <li class="card" data-item="tents">
@@ -275,6 +284,49 @@
           <div class="card-body"><h3 data-i18n="item.planning">Event planning</h3><p data-i18n="item.planning.d">Tell us your idea and we help with the setup, the colors and the details.</p></div>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <section class="prices" id="prices" aria-labelledby="pricesH">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="pricesH" data-i18n="pr.h">Rental services &amp; prices</h2>
+        <p data-i18n="pr.p">Current starting prices. Add what you need to your request and we confirm your total.</p>
+      </div>
+      <div class="price-grid">
+        <article class="pcard">
+          <h3><span data-i18n="pr.tents">Tents</span> <small lang="es">Carpas</small></h3>
+          <dl><div><dt>12 × 20 ft</dt><dd>$150</dd></div><div><dt>20 × 20 ft</dt><dd>$160</dd></div><div><dt>20 × 30 ft</dt><dd>$180</dd></div><div><dt>20 × 40 ft</dt><dd>$200</dd></div></dl>
+        </article>
+        <article class="pcard">
+          <h3><span data-i18n="pr.jumpers">Jumpers</span> <small lang="es">Brincolines</small></h3>
+          <dl><div><dt>11 × 11 ft</dt><dd>$80</dd></div><div><dt>13 × 13 ft</dt><dd>$100</dd></div><div><dt>13 × 26 ft</dt><dd>$130</dd></div></dl>
+        </article>
+        <article class="pcard pcard-bull">
+          <h3><span data-i18n="pr.bull">Mechanical bull</span> <small lang="es">Toro mecánico</small></h3>
+          <p class="big-price"><b>$100</b> <span data-i18n="pr.perhour">per hour</span></p>
+          <p data-i18n="pr.bullmin">3-hour minimum.</p>
+          <p class="fine" data-i18n="pr.bulltravel">An additional travel fee applies when the event is outside our local service area.</p>
+        </article>
+        <article class="pcard">
+          <h3 data-i18n="pr.tables">Tables</h3>
+          <dl><div><dt data-i18n="pr.round">Round tables</dt><dd>$10 <span data-i18n="pr.each">each</span></dd></div><div><dt data-i18n="pr.rect">Rectangular tables</dt><dd>$6 <span data-i18n="pr.each">each</span></dd></div></dl>
+          <h3 class="h3-2" data-i18n="pr.chairs">Chairs</h3>
+          <dl><div><dt data-i18n="pr.chair">Chairs</dt><dd>$1 <span data-i18n="pr.each">each</span></dd></div></dl>
+        </article>
+        <article class="pcard">
+          <h3><span data-i18n="pr.cloths">Tablecloths</span> <small lang="es">Manteles</small></h3>
+          <dl><div><dt data-i18n="pr.rcloth">Round tablecloths</dt><dd>$12 <span data-i18n="pr.each">each</span></dd></div><div><dt data-i18n="pr.xcloth">Rectangular tablecloths</dt><dd>$10 <span data-i18n="pr.each">each</span></dd></div></dl>
+        </article>
+        <article class="pcard">
+          <h3 data-i18n="pr.gen">Generator</h3>
+          <p data-i18n="pr.gen1">Available for an additional charge.</p>
+          <p data-i18n="pr.gen2">Salon and event venue rentals require a generator.</p>
+          <p data-i18n="pr.gen3">For homes and private residences, it depends on the electrical setup available.</p>
+        </article>
+      </div>
+      <p class="price-note" data-i18n="pr.note">Prices are current starting rental prices. Additional charges may apply depending on the event location, travel distance, generator requirements, delivery and specific setup needs.</p>
+      <p class="price-cta"><a class="btn btn-pink btn-big" href="#request" data-i18n="cta.request">Start my party request</a></p>
     </div>
   </section>
 
@@ -393,10 +445,10 @@
             <div class="field" data-req data-group="tentSize">
               <span class="lbl"><span data-i18n="tent.size">Tent size</span><span class="ast" aria-hidden="true">*</span></span>
               <div class="chips" role="radiogroup">
-                <label><input type="radio" name="tentSize" value="12 ft x 20 ft"><span>12 × 20 ft</span></label>
-                <label><input type="radio" name="tentSize" value="20 ft x 20 ft"><span>20 × 20 ft</span></label>
-                <label><input type="radio" name="tentSize" value="20 ft x 30 ft"><span>20 × 30 ft</span></label>
-                <label><input type="radio" name="tentSize" value="20 ft x 40 ft"><span>20 × 40 ft</span></label>
+                <label><input type="radio" name="tentSize" value="12 ft x 20 ft"><span>12 × 20 ft <em class="chip-pr">$150</em></span></label>
+                <label><input type="radio" name="tentSize" value="20 ft x 20 ft"><span>20 × 20 ft <em class="chip-pr">$160</em></span></label>
+                <label><input type="radio" name="tentSize" value="20 ft x 30 ft"><span>20 × 30 ft <em class="chip-pr">$180</em></span></label>
+                <label><input type="radio" name="tentSize" value="20 ft x 40 ft"><span>20 × 40 ft <em class="chip-pr">$200</em></span></label>
               </div>
               <label class="check"><input type="checkbox" name="tentUnsure" id="tentUnsure"><span data-i18n="tent.unsure">Not sure / recommend a size</span></label>
             </div>
@@ -421,9 +473,9 @@
             <div class="field" data-req data-group="jumperSize">
               <span class="lbl"><span data-i18n="jump.size">Jumper size</span><span class="ast" aria-hidden="true">*</span></span>
               <div class="chips" role="radiogroup">
-                <label><input type="radio" name="jumperSize" value="11 ft x 11 ft"><span>11 × 11 ft</span></label>
-                <label><input type="radio" name="jumperSize" value="13 ft x 13 ft"><span>13 × 13 ft</span></label>
-                <label><input type="radio" name="jumperSize" value="13 ft x 26 ft"><span>13 × 26 ft</span></label>
+                <label><input type="radio" name="jumperSize" value="11 ft x 11 ft"><span>11 × 11 ft <em class="chip-pr">$80</em></span></label>
+                <label><input type="radio" name="jumperSize" value="13 ft x 13 ft"><span>13 × 13 ft <em class="chip-pr">$100</em></span></label>
+                <label><input type="radio" name="jumperSize" value="13 ft x 26 ft"><span>13 × 26 ft <em class="chip-pr">$130</em></span></label>
               </div>
             </div>
             <div class="field field-num" data-req>
@@ -461,7 +513,7 @@
                 <label><input type="radio" name="bullHours" value="6"><span data-i18n="h6">6 hours</span></label>
                 <label><input type="radio" name="bullHours" value="custom"><span data-i18n="hcustom">Custom amount of hours</span></label>
               </div>
-              <p class="hint" data-i18n="bull.min">Minimum service: 3 hours.</p>
+              <p class="hint" data-i18n="bull.min">$100 per hour. Minimum service: 3 hours. A travel fee applies outside our local service area.</p>
             </div>
             <div class="field field-num" data-req data-show="bullCustom" hidden>
               <label for="fBullCustom"><span data-i18n="bull.customq">Number of hours</span><span class="ast" aria-hidden="true">*</span></label>
@@ -644,7 +696,7 @@
             <label><input type="radio" name="ans_generator" value="no"><span data-i18n="no">No</span></label>
             <label><input type="radio" name="ans_generator" value="unsure"><span data-i18n="unsure">Not sure</span></label>
           </div>
-          <p class="gen-note" id="genNote" hidden data-i18n="gen.venue">Generator required for this type of event.</p>
+          <p class="gen-note" id="genNote" hidden data-i18n="gen.venue">A generator is required for salons and event venues. It is an additional charge.</p>
           <div class="details" hidden>
             <div class="field field-num" data-req>
               <label for="fGenQty"><span data-i18n="gen.qty">Quantity of generators needed</span><span class="ast" aria-hidden="true">*</span></label>
@@ -892,6 +944,12 @@
       <p><a href="sms:+18052644359" data-i18n="foot.text">Text (805) 264-4359</a></p>
       <p><a href="tel:+18052644359" data-i18n="foot.call">Call (805) 264-4359</a></p>
       <p data-i18n="foot.area">Serving Santa Maria and the Central Coast</p>
+      <h2 class="h2-follow" data-i18n="foot.follow">Follow us</h2>
+      <ul class="social">
+        <li><a href="https://www.instagram.com/skypartydecor805" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg></a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=61597134459065" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@skypartydecor805" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3h-3.1v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .6 0 .9.1V9.4a5.9 5.9 0 1 0 5 5.8V9a7.4 7.4 0 0 0 4.3 1.4V7.3A4.4 4.4 0 0 1 16.6 3z"/></svg></a></li>
+      </ul>
     </div>
     <div>
       <h2 data-i18n="foot.links">More</h2>
@@ -912,6 +970,6 @@
 
 <dialog class="lightbox" id="lightbox"><button type="button" class="lb-x" aria-label="Close">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="Previous photo" hidden>&#8249;</button><img alt=""><button type="button" class="lb-nav lb-next" aria-label="Next photo" hidden>&#8250;</button></dialog>
 
-<script type="module" src="js/main.js?v=9"></script>
+<script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>
