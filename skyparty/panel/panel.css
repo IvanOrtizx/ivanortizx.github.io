@@ -156,3 +156,13 @@ main#app { max-width: 1280px; margin: 0 auto; padding: 18px 20px 60px; }
   .inv th:nth-child(3), .inv td:nth-child(3) { display: none; }
   .detail { padding: 16px; }
 }
+.price-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 8px; }
+.box.pg { background: #fff; border: 2px solid var(--ink); border-radius: 18px; }
+.pr-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 2px dotted var(--line); margin: 0; font-weight: 700; }
+.pr-in { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; white-space: nowrap; }
+.pr-in input { width: 80px; min-height: 38px; border: 2px solid var(--ink); border-radius: 10px; padding: 0 8px; font-weight: 800; }
+.pr-row small { color: var(--ink-2); font-weight: 700; }
+.price-rules { background: #fff1c9; border-color: var(--ink); margin-top: 14px; }
+.price-rules ul { margin: 0; padding-left: 20px; }
+@media (max-width: 959px) { .price-groups { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 559px) { .price-groups { grid-template-columns: 1fr; } }

@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js?v=7';
-import { ES, DYN } from './i18n.js?v=10';
+import { ES, DYN } from './i18n.js?v=11';
 import { initBuildForm } from './form.js?v=10';
 import { initBullView } from './bullview.js?v=9';
 

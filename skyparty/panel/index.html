@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Owner panel | Sky Party Rentals &amp; Decorations</title>
 <link rel="icon" href="../img/favicon.png">
-<link rel="stylesheet" href="panel.css?v=1">
+<link rel="stylesheet" href="panel.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -33,6 +33,7 @@
     <button type="button" role="tab" data-tab="requests" aria-selected="true"><span data-t="tabRequests">Requests</span> <b class="pill" id="newCount"></b></button>
     <button type="button" role="tab" data-tab="calendar" aria-selected="false" data-t="tabCalendar">Calendar</button>
     <button type="button" role="tab" data-tab="inventory" aria-selected="false" data-t="tabInventory">Inventory</button>
+    <button type="button" role="tab" data-tab="prices" aria-selected="false" data-t="tabPrices">Price list</button>
     <button type="button" role="tab" data-tab="assistant" aria-selected="false" data-t="tabAssistant">AI assistant</button>
   </nav>
 
@@ -71,6 +72,20 @@
     <table class="inv" id="inv"></table>
   </section>
 
+  <!-- Price list (private, not shown on the website) -->
+  <section class="tab" id="tab-prices" hidden>
+    <p class="hint" data-t="prHint">Your private price list. It is not shown on the website. The quotes and the AI assistant use these prices. Change a price and it saves right away.</p>
+    <div class="price-groups" id="priceList"></div>
+    <div class="box price-rules">
+      <h3 data-t="prRules">Rules for quotes</h3>
+      <ul>
+        <li data-t="prR1">Mechanical bull: 3-hour minimum. Travel fee when the event is outside the local service area.</li>
+        <li data-t="prR2">Generator: additional charge. Required for salons and event venues. For homes, it depends on the electrical setup.</li>
+        <li data-t="prR3">Prices are current starting prices. Location, travel distance, generator, delivery and setup can add charges.</li>
+      </ul>
+    </div>
+  </section>
+
   <!-- Assistant -->
   <section class="tab" id="tab-assistant" hidden>
     <div class="chat">
@@ -92,6 +107,6 @@
   </form>
 </dialog>
 
-<script type="module" src="panel.js?v=2"></script>
+<script type="module" src="panel.js?v=3"></script>
 </body>
 </html>

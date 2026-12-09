@@ -13,7 +13,10 @@ const store = {
 const T = {
   en: {
     title: 'Owner panel', demoTag: 'Demo', loginH: 'Welcome back', loginP: 'This is a demo of the private panel. In the real version the owner signs in with her own password.',
-    enterDemo: 'Open the demo panel', tabRequests: 'Requests', tabCalendar: 'Calendar', tabInventory: 'Inventory', tabAssistant: 'AI assistant',
+    enterDemo: 'Open the demo panel', tabRequests: 'Requests', tabCalendar: 'Calendar', tabInventory: 'Inventory', tabAssistant: 'AI assistant', tabPrices: 'Price list',
+    prHint: 'Your private price list. It is not shown on the website. The quotes and the AI assistant use these prices. Change a price and it saves right away.',
+    prRules: 'Rules for quotes', prR1: 'Mechanical bull: 3-hour minimum. Travel fee when the event is outside the local service area.', prR2: 'Generator: additional charge. Required for salons and event venues. For homes, it depends on the electrical setup.', prR3: 'Prices are current starting prices. Location, travel distance, generator, delivery and setup can add charges.',
+    pg_tents: 'Tents', pg_jumpers: 'Jumpers', pg_bull: 'Mechanical bull', pg_tables: 'Tables & chairs', pg_cloths: 'Tablecloths', pg_extra: 'Set per event', perHour: 'per hour', each: 'each', perEvent: 'quoted per event', saved: 'Price saved.', resetPrices: 'Restore original prices',
     search: 'Search by name, phone or reference', all: 'All', send: 'Send', cancel: 'Cancel',
     lgBooked: 'Booked', lgPending: 'Pending', lgBlocked: 'Blocked', invDate: 'Availability for',
     invHint: 'How many of each item you own, and how many are still free on the chosen date. Booked and pending requests are counted.',
@@ -51,7 +54,10 @@ const T = {
   },
   es: {
     title: 'Panel de la dueña', demoTag: 'Demo', loginH: 'Bienvenida', loginP: 'Esta es una demostración del panel privado. En la versión real la dueña entra con su propia contraseña.',
-    enterDemo: 'Abrir el panel de demostración', tabRequests: 'Solicitudes', tabCalendar: 'Calendario', tabInventory: 'Inventario', tabAssistant: 'Asistente IA',
+    enterDemo: 'Abrir el panel de demostración', tabRequests: 'Solicitudes', tabCalendar: 'Calendario', tabInventory: 'Inventario', tabAssistant: 'Asistente IA', tabPrices: 'Lista de precios',
+    prHint: 'Tu lista de precios privada. No se muestra en la página. Las cotizaciones y el asistente IA usan estos precios. Cambia un precio y se guarda al instante.',
+    prRules: 'Reglas para cotizar', prR1: 'Toro mecánico: mínimo 3 horas. Cargo por viaje cuando el evento es fuera del área de servicio local.', prR2: 'Generador: cargo adicional. Obligatorio en salones y lugares de eventos. En casas, depende de la instalación eléctrica.', prR3: 'Los precios son precios iniciales actuales. El lugar, la distancia, el generador, la entrega y el montaje pueden sumar cargos.',
+    pg_tents: 'Carpas', pg_jumpers: 'Brincolines', pg_bull: 'Toro mecánico', pg_tables: 'Mesas y sillas', pg_cloths: 'Manteles', pg_extra: 'Según el evento', perHour: 'por hora', each: 'c/u', perEvent: 'se cotiza por evento', saved: 'Precio guardado.', resetPrices: 'Restaurar precios originales',
     search: 'Buscar por nombre, teléfono o referencia', all: 'Todas', send: 'Enviar', cancel: 'Cancelar',
     lgBooked: 'Reservado', lgPending: 'Pendiente', lgBlocked: 'Bloqueado', invDate: 'Disponibilidad para el',
     invHint: 'Cuántos tienes de cada artículo y cuántos quedan libres en la fecha elegida. Se cuentan las solicitudes reservadas y pendientes.',
@@ -150,8 +156,14 @@ const INVENTORY = [
 const PRICES = { 'tent-12x20': 150, 'tent-20x20': 160, 'tent-20x30': 180, 'tent-20x40': 200, 'jump-11x11': 80, 'jump-13x13': 100, 'jump-13x26': 130,
   bullHour: 100, bullMin: 3, 'table-round': 10, 'table-rect': 6, chairs: 1, 'cloth-round': 12, 'cloth-rect': 10 };
 
+const PRICE_GROUPS = [
+  ['pg_tents', ['tent-12x20', 'tent-20x20', 'tent-20x30', 'tent-20x40']], ['pg_jumpers', ['jump-11x11', 'jump-13x13', 'jump-13x26']],
+  ['pg_bull', ['bullHour']], ['pg_tables', ['table-round', 'table-rect', 'chairs']], ['pg_cloths', ['cloth-round', 'cloth-rect']]
+];
 /* ---------------- state ---------------- */
 let state = store.get('sp-panel-state', { changes: {}, blocked: [], own: {} });
+state.prices = state.prices || {};
+const price = k => state.prices[k] ?? PRICES[k];
 const save = () => store.set('sp-panel-state', state);
 function loadRequests() {
   const web = store.get('sp-demo-requests', []).map(r => ({
@@ -378,9 +390,24 @@ function renderInv() {
     }).join('') + '</tbody>';
 }
 
+/* ---------------- price list ---------------- */
+function itemName(k) {
+  if (k === 'bullHour') return t('sel').bull;
+  const it = INVENTORY.find(i => i.key === k); return it ? it[lang] : k;
+}
+function renderPrices() {
+  const unit = k => k === 'bullHour' ? t('perHour') : k.startsWith('tent') || k.startsWith('jump') ? '' : t('each');
+  $('#priceList').innerHTML = PRICE_GROUPS.map(([g, keys]) => `<div class="box pg"><h3>${esc(t(g))}</h3>${keys.map(k => `
+      <label class="pr-row"><span>${esc(itemName(k))}</span><span class="pr-in">$<input type="number" min="0" step="1" value="${price(k)}" data-price="${k}" aria-label="${esc(itemName(k))}"> <small>${esc(unit(k))}</small></span></label>`).join('')}</div>`).join('') +
+    `<div class="box pg"><h3>${esc(t('pg_extra'))}</h3>${[t('sel').generator, t('delivery'), t('sel').decorations].map(n => `<p class="pr-row"><span>${esc(n.charAt(0).toUpperCase() + n.slice(1))}</span><small>${esc(t('perEvent'))}</small></p>`).join('')}
+      <p><button type="button" class="btn btn-sm btn-ghost" id="resetPrices">${esc(t('resetPrices'))}</button></p></div>`;
+}
+$('#priceList').addEventListener('change', e => { const k = e.target.dataset.price; if (!k) return; state.prices[k] = Math.max(0, Number(e.target.value) || 0); save(); toast(t('saved')); });
+$('#priceList').addEventListener('click', e => { if (e.target.id === 'resetPrices') { state.prices = {}; save(); renderPrices(); } });
+
 /* ---------------- assistant ---------------- */
 function estimate(r) {
-  const s = r.selections || {}, rows = [], P = PRICES, add = (label, amount) => { if (amount) rows.push([label, amount]); };
+  const s = r.selections || {}, rows = [], P = new Proxy(PRICES, { get: (o, k) => price(k) }), add = (label, amount) => { if (amount) rows.push([label, amount]); };
   const L = t('sel');
   for (const [k, n] of Object.entries(usage(r))) {
     if (k === 'bull') { const h = Math.max(P.bullMin, Number(s.bull.hours) || P.bullMin); add(`${L.bull} (${h} ${t('hours')})`, P.bullHour * h); continue; }
@@ -454,7 +481,7 @@ function applyLang() {
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   store.set('sp-panel-lang', lang);
 }
-function renderAll() { renderStats(); renderFilters(); renderList(); renderDetail(); renderCal(); renderInv(); renderAiQuick(); }
+function renderAll() { renderStats(); renderFilters(); renderList(); renderDetail(); renderCal(); renderInv(); renderPrices(); renderAiQuick(); }
 function openTab(name) {
   $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   $$('.tab').forEach(s => { s.hidden = s.id !== 'tab-' + name; });
@@ -466,7 +493,7 @@ $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-ta
 $('#q').addEventListener('input', renderList);
 $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderFilters(); renderList(); } });
 $('#list').addEventListener('click', e => {
-  if (e.target.closest('#resetDemo')) { localStorage.removeItem('sp-panel-state'); state = { changes: {}, blocked: [], own: {} }; REQ = loadRequests(); current = REQ[0]?.ref; renderAll(); toast(t('resetDone')); return; }
+  if (e.target.closest('#resetDemo')) { localStorage.removeItem('sp-panel-state'); state = { changes: {}, blocked: [], own: {}, prices: state.prices }; REQ = loadRequests(); current = REQ[0]?.ref; renderAll(); toast(t('resetDone')); return; }
   const b = e.target.closest('[data-ref]'); if (b) selectReq(b.dataset.ref, true);
 });
 $('#detail').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act); });
