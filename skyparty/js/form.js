@@ -264,6 +264,27 @@ export function initBuildForm({ t, getLang, todayLA, api }) {
     return p;
   }
 
+  // photos are shrunk to 1800 px JPEG before upload; PDFs go as they are
+  const toDataURL = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+  async function shrink(f) {
+    if (!/^image\//.test(f.type)) return toDataURL(f);
+    try {
+      const bmp = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.85);
+    } catch { return toDataURL(f); }
+  }
+  async function encodeFiles() {
+    const out = {}; let i = 0;
+    for (const kind of ['inspiration', 'attachments']) for (const f of files[kind]) {
+      if (i >= 12) break;
+      out['file' + i] = await shrink(f); out['fileName' + i] = f.name; out['fileKind' + i] = kind === 'inspiration' ? 'inspiration' : 'attachment'; i++;
+    }
+    out.fileCount = i;
+    return out;
+  }
+
   const refNum = () => 'SKYP-' + String(Math.floor(1000 + Math.random() * 9000));
 
   form.addEventListener('submit', async e => {
@@ -284,7 +305,7 @@ export function initBuildForm({ t, getLang, todayLA, api }) {
     try {
       let ref = refNum();
       if (CONFIG.api) {
-        const data = await api(payload());
+        const data = await api({ ...payload(), ...(await encodeFiles()) });
         if (!data || data.ok === false) throw new Error('rejected');
         ref = data.ref || ref;
       } else {

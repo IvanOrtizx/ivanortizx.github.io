@@ -14,6 +14,7 @@ export const ES = {
   'pr.note': 'Los precios son precios iniciales actuales de alquiler. Puede haber cargos adicionales según el lugar del evento, la distancia, la necesidad de generador, la entrega y el montaje específico.',
   'bull.min': 'Servicio mínimo de 3 horas. Se aplica un cargo por viaje fuera de nuestra área de servicio local.',
   'foot.follow': 'Síguenos',
+  'nav.owner': 'Acceso dueña', 'cta.start': 'Empezar mi solicitud',
   'b3.saddle': 'Montura y cuerda', 'b3.base': 'Base giratoria', 'b3.ring': 'Aro inflable suave', 'b3.hint': 'Arrastra para girar el toro', 'bull.photos': 'Fotos reales de nuestras fiestas. Toca una foto para verla más grande.',
   'b3.t0': 'Nuestro toro mecánico', 'b3.d0': 'Gíralo y toca las etiquetas para ver cómo funciona. Luego presiona el botón para verlo sacudirse.',
   'b3.t1': 'Montura y cuerda', 'b3.d1': 'Quien monta se agarra de la cuerda con una mano y levanta la otra. La montura acolchada le da buen agarre.',

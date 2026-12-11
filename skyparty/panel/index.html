@@ -6,40 +6,36 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Owner panel | Sky Party Rentals &amp; Decorations</title>
 <link rel="icon" href="../img/favicon.png">
-<link rel="stylesheet" href="panel.css?v=2">
+<link rel="stylesheet" href="panel.css?v=4">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="../"><img src="../img/logo.webp" alt="Sky Party Rentals & Decorations, go to the website" width="720" height="500"></a>
-  <p class="top-t" data-t="title">Owner panel</p>
+  <a class="brand" href="../"><span class="b1">Sky Party</span> <span class="b2">Rentals &amp; Decorations</span></a>
   <span class="demo-tag" data-t="demoTag">Demo</span>
-  <div class="lang" role="group" aria-label="Language / Idioma">
-    <button type="button" data-lang="en" aria-pressed="true">EN</button>
-    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  <div class="top-r">
+    <label class="guide-sw" id="guideSw" hidden><input type="checkbox" id="guideOn" checked><span class="sw" aria-hidden="true"></span><span data-t="guideMode">Guide mode</span></label>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
   </div>
 </header>
 
-<!-- Login (demo) -->
 <main id="login" class="login">
   <div class="login-card">
-    <h1 data-t="loginH">Welcome back</h1>
-    <p data-t="loginP">This is a demo of the private panel. In the real version the owner signs in with her own password.</p>
-    <button type="button" class="btn btn-pink" id="enterDemo" data-t="enterDemo">Open the demo panel</button>
+    <h1 data-t="loginH">Welcome back, Aurelia</h1>
+    <p data-t="loginP">This is a demo of your private panel. In the real version you sign in with your own password.</p>
+    <button type="button" class="btn btn-pink btn-lg" id="enterDemo" data-t="enterDemo">Open my panel</button>
   </div>
 </main>
 
 <main id="app" hidden>
-  <nav class="tabs" role="tablist">
-    <button type="button" role="tab" data-tab="requests" aria-selected="true"><span data-t="tabRequests">Requests</span> <b class="pill" id="newCount"></b></button>
-    <button type="button" role="tab" data-tab="calendar" aria-selected="false" data-t="tabCalendar">Calendar</button>
-    <button type="button" role="tab" data-tab="inventory" aria-selected="false" data-t="tabInventory">Inventory</button>
-    <button type="button" role="tab" data-tab="prices" aria-selected="false" data-t="tabPrices">Price list</button>
-    <button type="button" role="tab" data-tab="assistant" aria-selected="false" data-t="tabAssistant">AI assistant</button>
-  </nav>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div id="guide" class="guide" hidden></div>
 
-  <!-- Requests -->
-  <section class="tab" id="tab-requests">
-    <div class="stats" id="stats"></div>
+  <section class="tab" id="tab-home"></section>
+
+  <section class="tab" id="tab-requests" hidden>
     <div class="toolbar">
       <input type="search" id="q" data-tp="search" placeholder="Search by name, phone or reference">
       <div class="chips" id="filters"></div>
@@ -50,63 +46,54 @@
     </div>
   </section>
 
-  <!-- Calendar -->
+  <section class="tab" id="tab-quick" hidden></section>
+
   <section class="tab" id="tab-calendar" hidden>
     <div class="cal-head">
       <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month">&#8249;</button>
       <h2 id="calTitle"></h2>
       <button type="button" class="icon-btn" id="calNext" aria-label="Next month">&#8250;</button>
-      <p class="legend"><span class="lg booked"></span><span data-t="lgBooked">Booked</span> <span class="lg pending"></span><span data-t="lgPending">Pending</span> <span class="lg blocked"></span><span data-t="lgBlocked">Blocked</span></p>
+      <p class="legend" id="legend"></p>
     </div>
     <div class="cal" id="cal"></div>
     <div class="day" id="day"></div>
   </section>
 
-  <!-- Inventory -->
-  <section class="tab" id="tab-inventory" hidden>
-    <div class="inv-head">
-      <label for="invDate" data-t="invDate">Availability for</label>
-      <input type="date" id="invDate">
-    </div>
-    <p class="hint" data-t="invHint">How many of each item you own, and how many are still free on the chosen date. Booked and pending requests are counted.</p>
-    <table class="inv" id="inv"></table>
-  </section>
+  <section class="tab" id="tab-inventory" hidden></section>
+  <section class="tab" id="tab-prices" hidden></section>
 
-  <!-- Price list (private, not shown on the website) -->
-  <section class="tab" id="tab-prices" hidden>
-    <p class="hint" data-t="prHint">Your private price list. It is not shown on the website. The quotes and the AI assistant use these prices. Change a price and it saves right away.</p>
-    <div class="price-groups" id="priceList"></div>
-    <div class="box price-rules">
-      <h3 data-t="prRules">Rules for quotes</h3>
-      <ul>
-        <li data-t="prR1">Mechanical bull: 3-hour minimum. Travel fee when the event is outside the local service area.</li>
-        <li data-t="prR2">Generator: additional charge. Required for salons and event venues. For homes, it depends on the electrical setup.</li>
-        <li data-t="prR3">Prices are current starting prices. Location, travel distance, generator, delivery and setup can add charges.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Assistant -->
   <section class="tab" id="tab-assistant" hidden>
     <div class="chat">
       <div class="chat-log" id="aiLog" aria-live="polite"></div>
       <div class="ai-quick" id="aiQuick"></div>
-      <form class="ai-form" id="aiForm"><input id="aiInput" data-tp="aiPh" placeholder="Ask about a request, a date or an item"><button class="btn btn-pink" data-t="send">Send</button></form>
-      <p class="hint" data-t="aiNote">Demo: estimates use your current rental prices.</p>
+      <form class="ai-form" id="aiForm"><input id="aiInput" data-tp="aiPh" placeholder="Write to your assistant" autocomplete="off"><button class="btn btn-pink" data-t="send">Send</button></form>
+      <p class="hint" data-t="aiNote"></p>
     </div>
   </section>
 </main>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<!-- Step-by-step sender: edit, preview, confirm -->
+<dialog id="flow" class="flow">
+  <div class="flow-head">
+    <h2 id="flowTitle"></h2>
+    <ol class="flow-steps" id="flowSteps"></ol>
+    <button type="button" class="x" id="flowX" aria-label="Close">&times;</button>
+  </div>
+  <div class="flow-body" id="flowBody"></div>
+  <div class="flow-foot" id="flowFoot"></div>
+</dialog>
+
 <dialog id="dlg" class="dlg">
-  <form method="dialog" id="dlgForm">
+  <form method="dialog">
     <h3 id="dlgTitle"></h3>
     <div id="dlgBody"></div>
-    <div class="dlg-btns"><button value="cancel" class="btn btn-ghost" data-t="cancel">Cancel</button><button value="ok" class="btn btn-pink" id="dlgOk"></button></div>
+    <div class="dlg-btns"><button value="cancel" class="btn btn-ghost" id="dlgCancel" data-t="cancel">Cancel</button><button value="ok" class="btn btn-pink" id="dlgOk"></button></div>
   </form>
 </dialog>
 
-<script type="module" src="panel.js?v=3"></script>
+<div id="pdfStage" aria-hidden="true"></div>
+<script type="module" src="panel.js?v=4"></script>
 </body>
 </html>

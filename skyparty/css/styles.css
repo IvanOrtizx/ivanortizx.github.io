@@ -534,3 +534,30 @@ legend { font: 800 1.4rem "Baloo 2"; margin-bottom: 10px; padding: 0; }
 @media (max-width: 1150px) { .brand { flex-direction: column; gap: 0; } .brand-1 { font-size: 1.45rem; } .brand-2 { font: 800 .95rem/1.1 "Nunito", sans-serif; } }
 @media (max-width: 559px) { .brand-1 { font-size: 1.3rem; } .brand-2 { font-size: .76rem; } }
 html[lang="es"] .pcard h3 small { display: none; }
+
+/* v12: direct request button, owner access */
+.head-cta { white-space: nowrap; }
+.nav-owner { display: none; }
+.foot-owner { display: inline-flex; align-items: center; gap: 8px; border: 2px solid rgba(255,255,255,.5); border-radius: 999px; padding: 6px 14px; text-decoration: none; }
+.foot-owner svg { width: 16px; height: 16px; fill: currentColor; }
+.foot-owner:hover { background: rgba(255,255,255,.12); }
+.mob-cta { display: none; }
+@media (max-width: 1150px) { .head-text span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .head-text { padding: 0 12px; } }
+@media (max-width: 959px) {
+  .nav-owner { display: block; color: var(--ink-2); }
+  .nav-req { display: none; }
+}
+@media (max-width: 699px) {
+  .head-cta { display: none; }
+  .mob-cta { display: flex; position: fixed; left: 12px; right: 84px; bottom: 12px; z-index: 59; min-height: 56px; align-items: center; justify-content: center;
+    background: var(--pink); color: #fff; font-weight: 800; font-size: 1.05rem; text-decoration: none; border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink); transition: transform .25s, opacity .25s; }
+  .mob-cta.hide { transform: translateY(120%); opacity: 0; pointer-events: none; }
+  body { padding-bottom: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { .mob-cta { transition: none; } }
+.bp-start-flash { animation: bpflash 1.6s ease-out 1; }
+@keyframes bpflash { 0% { box-shadow: 0 0 0 0 rgba(236,43,131,.7); } 100% { box-shadow: 0 0 0 18px rgba(236,43,131,0); } }
+.nav-req { display: none; }
+.nav a, .head-text, .head-cta { white-space: nowrap; }
+.nav { gap: 20px; }
+@media (max-width: 1280px) { .head-text span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .head-text { padding: 0 12px; } }

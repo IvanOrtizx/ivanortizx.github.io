@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js?v=7';
-import { ES, DYN } from './i18n.js?v=11';
-import { initBuildForm } from './form.js?v=10';
+import { ES, DYN } from './i18n.js?v=12';
+import { initBuildForm } from './form.js?v=12';
 import { initBullView } from './bullview.js?v=9';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -131,5 +131,22 @@ initChat();
 initGallery();
 initBullView();
 initSlides();
+initStart();
 const bp = initBuildForm({ t, getLang: () => lang, todayLA, api });
 document.addEventListener('langchange', () => { bp.relabel && bp.relabel(); });
+
+/* ---------------- "start my request": go straight to the first question ---------------- */
+function initStart() {
+  const sec = document.getElementById('request'), first = document.getElementById('fLoc'), bar = document.querySelector('.mob-cta');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#request"]');
+    if (!a || !sec || !first) return;
+    e.preventDefault();
+    document.getElementById('nav')?.classList.remove('open');
+    const box = first.closest('.bp-card') || first;
+    box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => { first.focus({ preventScroll: true }); box.classList.remove('bp-start-flash'); void box.offsetWidth; box.classList.add('bp-start-flash'); }, 600);
+    history.replaceState(null, '', '#request');
+  });
+  if (bar && sec) new IntersectionObserver(es => bar.classList.toggle('hide', es[0].isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(sec);
+}

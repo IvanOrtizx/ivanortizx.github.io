@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://skypartyrentalsanddecorations.com/img/quince-gold.webp">
 <meta name="theme-color" content="#2e9bf0">
 <link rel="preload" href="fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=11">
+<link rel="stylesheet" href="css/styles.css?v=12">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Sky Party Rentals & Decorations",
 "url":"https://skypartyrentalsanddecorations.com/","telephone":"+1-805-264-4359","image":"https://skypartyrentalsanddecorations.com/img/quince-gold.webp",
@@ -32,13 +32,15 @@
       <a href="#rentals" data-i18n="nav.rentals">Rentals</a>
       <a href="#how" data-i18n="nav.how">How it works</a>
       <a href="#events" data-i18n="nav.events">Past events</a>
-      <a href="#request" data-i18n="nav.request">Request</a>
+      <a href="#request" class="nav-req" data-i18n="nav.request">Request</a>
+      <a href="panel/" class="nav-owner" data-i18n="nav.owner">Owner login</a>
     </nav>
     <div class="head-actions">
       <div class="lang" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="es" aria-pressed="false">ES</button>
       </div>
+      <a class="btn btn-pink btn-sm head-cta" href="#request" data-start><span data-i18n="cta.start">Start my request</span></a>
       <a class="btn btn-ink btn-sm head-text" href="sms:+18052644359"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2Z" /></svg><span data-i18n="cta.text">Text us</span></a>
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav"><span></span><span class="sr" data-i18n="menu">Menu</span></button>
     </div>
@@ -170,7 +172,7 @@
         <h1 data-i18n-html="hero.h1">Planning a party? <span>Start here!</span></h1>
         <p class="lede" data-i18n="hero.lede">Choose the rentals and services you need for your event. Submit your request and we'll contact you to confirm availability and pricing.</p>
         <div class="hero-cta">
-          <a class="btn btn-pink btn-big" href="#request" data-i18n="cta.request">Start my party request</a>
+          <a class="btn btn-pink btn-big" href="#request" data-start data-i18n="cta.request">Start my party request</a>
           <a class="btn btn-white btn-big" href="#rentals" data-i18n="cta.see">See our rentals</a>
         </div>
         <ul class="hero-tags" aria-label="Events">
@@ -911,12 +913,14 @@
       <h2 data-i18n="foot.links">More</h2>
       <p><a href="#request" data-i18n="cta.request">Start my party request</a></p>
       <p><a href="privacy.html" data-i18n="foot.privacy">Privacy policy</a></p>
+      <p><a class="foot-owner" href="panel/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><span data-i18n="nav.owner">Owner login</span></a></p>
     </div>
   </div>
   <p class="wrap copy">© 2026 Sky Party Rentals &amp; Decorations</p>
 </footer>
 
 <!-- Chat assistant: checks a date and sends people to the request form -->
+<a class="mob-cta" href="#request" data-start><span data-i18n="cta.request">Start my party request</span></a>
 <button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2Z"/></svg><span data-i18n="chat.fab">Chat / Hablar</span></button>
 <section class="chat" id="chat" hidden aria-label="Chat">
   <header class="chat-head"><img src="img/favicon.png" alt="" width="36" height="36"><div><b>Sky Party</b><span data-i18n="chat.sub">Usually answers in seconds</span></div><button type="button" class="chat-x" id="chatX" data-i18n-attr="aria-label:chat.close" aria-label="Close chat">&times;</button></header>
@@ -926,6 +930,6 @@
 
 <dialog class="lightbox" id="lightbox"><button type="button" class="lb-x" aria-label="Close">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="Previous photo" hidden>&#8249;</button><img alt=""><button type="button" class="lb-nav lb-next" aria-label="Next photo" hidden>&#8250;</button></dialog>
 
-<script type="module" src="js/main.js?v=11"></script>
+<script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>
