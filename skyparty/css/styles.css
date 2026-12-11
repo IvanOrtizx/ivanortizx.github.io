@@ -561,3 +561,20 @@ html[lang="es"] .pcard h3 small { display: none; }
 .nav a, .head-text, .head-cta { white-space: nowrap; }
 .nav { gap: 20px; }
 @media (max-width: 1280px) { .head-text span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .head-text { padding: 0 12px; } }
+
+/* v13: bigger, clearer request buttons */
+.cta-ic { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.head-cta { min-height: 50px; padding: 0 22px; font-size: 1.05rem; gap: 8px; box-shadow: 0 4px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+.head-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); text-decoration: none; }
+.head-cta:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.mob-cta { gap: 10px; }
+.mob-cta .cta-ic { width: 22px; height: 22px; }
+@media (max-width: 699px) { .mob-cta { min-height: 60px; font-size: 1.12rem; } }
+.bp-head { background: #fff; border: 3px solid var(--ink); border-radius: 28px; padding: 30px 28px 24px; box-shadow: 0 6px 0 var(--ink); position: relative; overflow: hidden; }
+.bp-head::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: linear-gradient(90deg, var(--pink) 0 33%, var(--sun) 33% 66%, var(--sky) 66%); }
+.req-steps { list-style: none; margin: 20px auto 6px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.req-steps li { display: flex; align-items: center; gap: 10px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px 6px 6px; font-weight: 800; }
+.req-steps b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: #fff; font-family: "Baloo 2", sans-serif; }
+.req-steps li:nth-child(2) b { background: var(--sky); } .req-steps li:nth-child(3) b { background: var(--leaf, #2dbe6c); }
+@media (max-width: 599px) { .bp-head { padding: 26px 18px 20px; border-radius: 22px; } .req-steps { flex-direction: column; align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) { .head-cta { transition: none; } }

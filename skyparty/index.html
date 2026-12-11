@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://skypartyrentalsanddecorations.com/img/quince-gold.webp">
 <meta name="theme-color" content="#2e9bf0">
 <link rel="preload" href="fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=12">
+<link rel="stylesheet" href="css/styles.css?v=13">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Sky Party Rentals & Decorations",
 "url":"https://skypartyrentalsanddecorations.com/","telephone":"+1-805-264-4359","image":"https://skypartyrentalsanddecorations.com/img/quince-gold.webp",
@@ -40,7 +40,7 @@
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="es" aria-pressed="false">ES</button>
       </div>
-      <a class="btn btn-pink btn-sm head-cta" href="#request" data-start><span data-i18n="cta.start">Start my request</span></a>
+      <a class="btn btn-pink head-cta" href="#request" data-start><svg class="cta-ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l2.2 5.6L20 10l-5.8 2.4L12 18l-2.2-5.6L4 10l5.8-2.4z"/></svg><span data-i18n="cta.start">Start my request</span></a>
       <a class="btn btn-ink btn-sm head-text" href="sms:+18052644359"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2Z" /></svg><span data-i18n="cta.text">Text us</span></a>
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav"><span></span><span class="sr" data-i18n="menu">Menu</span></button>
     </div>
@@ -369,6 +369,11 @@
       <div class="bp-head">
         <h2 id="reqH" data-i18n="bp.h">Build your party</h2>
         <p data-i18n="bp.p">Answer each category in order. Select "No" to skip a category or "Yes" to customize your equipment and services.</p>
+        <ol class="req-steps">
+          <li><b>1</b><span data-i18n="rs.1">Choose what you need</span></li>
+          <li><b>2</b><span data-i18n="rs.2">Tell us about your event</span></li>
+          <li><b>3</b><span data-i18n="rs.3">Get your quote within 24 hours</span></li>
+        </ol>
         <p class="req-alt"><span data-i18n="req.alt">Prefer to talk?</span> <a href="sms:+18052644359">(805) 264-4359</a></p>
       </div>
 
@@ -920,7 +925,7 @@
 </footer>
 
 <!-- Chat assistant: checks a date and sends people to the request form -->
-<a class="mob-cta" href="#request" data-start><span data-i18n="cta.request">Start my party request</span></a>
+<a class="mob-cta" href="#request" data-start><svg class="cta-ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l2.2 5.6L20 10l-5.8 2.4L12 18l-2.2-5.6L4 10l5.8-2.4z"/></svg><span data-i18n="cta.request">Start my party request</span></a>
 <button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2Z"/></svg><span data-i18n="chat.fab">Chat / Hablar</span></button>
 <section class="chat" id="chat" hidden aria-label="Chat">
   <header class="chat-head"><img src="img/favicon.png" alt="" width="36" height="36"><div><b>Sky Party</b><span data-i18n="chat.sub">Usually answers in seconds</span></div><button type="button" class="chat-x" id="chatX" data-i18n-attr="aria-label:chat.close" aria-label="Close chat">&times;</button></header>
@@ -930,6 +935,6 @@
 
 <dialog class="lightbox" id="lightbox"><button type="button" class="lb-x" aria-label="Close">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="Previous photo" hidden>&#8249;</button><img alt=""><button type="button" class="lb-nav lb-next" aria-label="Next photo" hidden>&#8250;</button></dialog>
 
-<script type="module" src="js/main.js?v=13"></script>
+<script type="module" src="js/main.js?v=14"></script>
 </body>
 </html>
