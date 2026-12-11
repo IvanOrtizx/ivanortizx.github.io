@@ -1,6 +1,6 @@
-import { CONFIG } from './config.js?v=7';
+import { CONFIG } from './config.js?v=13';
 import { ES, DYN } from './i18n.js?v=12';
-import { initBuildForm } from './form.js?v=12';
+import { initBuildForm } from './form.js?v=13';
 import { initBullView } from './bullview.js?v=9';
 
 const $ = (s, el = document) => el.querySelector(s);
