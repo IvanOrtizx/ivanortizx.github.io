@@ -426,3 +426,12 @@ textarea { min-height: 0; resize: vertical; }
   .todo-list li .btn { align-self: flex-start; }
   .inv-head input[type=date] { flex: 1; }
 }
+
+/* live mode */
+.login-form { display: grid; gap: 12px; text-align: left; }
+.login-err { color: #c22; font-weight: 800; margin: 0; }
+#demoP { font-size: .92rem; }
+.files { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+.files a { color: var(--pink-d); font-weight: 800; }
+.msg-card .soon { font-size: .82rem; color: var(--ink-2); font-weight: 700; margin: 6px 0 0; }
+.busy-cover { position: fixed; inset: 0; z-index: 200; background: rgba(255,249,240,.7); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }

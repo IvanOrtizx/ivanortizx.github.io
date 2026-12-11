@@ -139,23 +139,23 @@ export function messages(kind, d, q, lang, extra = {}) {
     },
     contract: es ? {
       subject: `Tu contrato de alquiler de Sky Party (${d.ref})`,
-      email: `¡Hola ${first}!\n\nAquí está tu contrato de alquiler para el ${date}. Puedes leerlo y firmarlo en línea con este enlace:\n\nhttps://skypartyrentalsanddecorations.com/sign/${d.ref}\n\nTambién lo adjuntamos en PDF. Cuando lo firmes, te enviamos el enlace para pagar el depósito de ${money(t.deposit)}.\n\n${BIZ.owner}\n${BIZ.name}\n${BIZ.phone}`,
-      sms: `Sky Party: ¡Hola ${first}! Tu contrato para el ${date} está listo para firmar: skypartyrentalsanddecorations.com/sign/${d.ref}`,
+      email: `¡Hola ${first}!\n\nAquí está tu contrato de alquiler para el ${date}. Puedes leerlo y firmarlo en línea con este enlace:\n\n${extra.signLink || 'https://skypartyrentalsanddecorations.com/sign/' + d.ref}\n\nTambién lo adjuntamos en PDF. Cuando lo firmes, te enviamos el enlace para pagar el depósito de ${money(t.deposit)}.\n\n${BIZ.owner}\n${BIZ.name}\n${BIZ.phone}`,
+      sms: `Sky Party: ¡Hola ${first}! Tu contrato para el ${date} está listo para firmar: ${extra.signLink || 'skypartyrentalsanddecorations.com/sign/' + d.ref}`,
       attach: `Contrato-${d.ref}.pdf`
     } : {
       subject: `Your Sky Party rental agreement (${d.ref})`,
-      email: `Hi ${first}!\n\nHere is your rental agreement for ${date}. You can read and sign it online here:\n\nhttps://skypartyrentalsanddecorations.com/sign/${d.ref}\n\nThe PDF is attached too. Once you sign, we'll send you the link to pay the ${money(t.deposit)} deposit.\n\n${BIZ.owner}\n${BIZ.name}\n${BIZ.phone}`,
-      sms: `Sky Party: Hi ${first}! Your rental agreement for ${date} is ready to sign: skypartyrentalsanddecorations.com/sign/${d.ref}`,
+      email: `Hi ${first}!\n\nHere is your rental agreement for ${date}. You can read and sign it online here:\n\n${extra.signLink || 'https://skypartyrentalsanddecorations.com/sign/' + d.ref}\n\nThe PDF is attached too. Once you sign, we'll send you the link to pay the ${money(t.deposit)} deposit.\n\n${BIZ.owner}\n${BIZ.name}\n${BIZ.phone}`,
+      sms: `Sky Party: Hi ${first}! Your rental agreement for ${date} is ready to sign: ${extra.signLink || 'skypartyrentalsanddecorations.com/sign/' + d.ref}`,
       attach: `Agreement-${d.ref}.pdf`
     },
     deposit: es ? {
       subject: `Aparta tu fecha: depósito de ${money(t.deposit)} (${d.ref})`,
-      email: `¡Hola ${first}!\n\nGracias por firmar el contrato. Para apartar tu fecha del ${date}, paga el depósito de ${money(t.deposit)} con este enlace seguro:\n\nhttps://buy.stripe.com/sky-party-${d.ref.toLowerCase()}\n\nEl saldo de ${money(t.balance)} se paga el día de la entrega.\n\n${BIZ.owner}\n${BIZ.name}`,
-      sms: `Sky Party: ¡Gracias ${first}! Aparta tu fecha del ${date} con el depósito de ${money(t.deposit)}: buy.stripe.com/sky-party-${d.ref.toLowerCase()}`
+      email: `¡Hola ${first}!\n\nGracias por firmar el contrato. Para apartar tu fecha del ${date}, paga el depósito de ${money(t.deposit)} con este enlace seguro:\n\n${extra.payLink || 'https://buy.stripe.com/sky-party-' + d.ref.toLowerCase()}\n\nEl saldo de ${money(t.balance)} se paga el día de la entrega.\n\n${BIZ.owner}\n${BIZ.name}`,
+      sms: `Sky Party: ¡Gracias ${first}! Aparta tu fecha del ${date} con el depósito de ${money(t.deposit)}: ${extra.payLink || 'buy.stripe.com/sky-party-' + d.ref.toLowerCase()}`
     } : {
       subject: `Reserve your date: ${money(t.deposit)} deposit (${d.ref})`,
-      email: `Hi ${first}!\n\nThank you for signing the agreement. To reserve ${date}, please pay the ${money(t.deposit)} deposit with this secure link:\n\nhttps://buy.stripe.com/sky-party-${d.ref.toLowerCase()}\n\nThe balance of ${money(t.balance)} is due on delivery day.\n\n${BIZ.owner}\n${BIZ.name}`,
-      sms: `Sky Party: Thank you ${first}! Reserve ${date} with the ${money(t.deposit)} deposit: buy.stripe.com/sky-party-${d.ref.toLowerCase()}`
+      email: `Hi ${first}!\n\nThank you for signing the agreement. To reserve ${date}, please pay the ${money(t.deposit)} deposit with this secure link:\n\n${extra.payLink || 'https://buy.stripe.com/sky-party-' + d.ref.toLowerCase()}\n\nThe balance of ${money(t.balance)} is due on delivery day.\n\n${BIZ.owner}\n${BIZ.name}`,
+      sms: `Sky Party: Thank you ${first}! Reserve ${date} with the ${money(t.deposit)} deposit: ${extra.payLink || 'buy.stripe.com/sky-party-' + d.ref.toLowerCase()}`
     },
     review: es ? {
       subject: `¡Gracias por celebrar con Sky Party, ${first}!`,
@@ -181,6 +181,16 @@ function loadPdfLib() {
     document.head.append(s);
   });
   return pdfLib;
+}
+export async function pdfDataUri(html) {
+  const lib = await loadPdfLib();
+  const stage = document.getElementById('pdfStage');
+  stage.innerHTML = html;
+  try {
+    return await lib().set({ margin: 0, image: { type: 'jpeg', quality: 0.9 }, html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.doc-box', '.doc-sum', '.doc-sign', 'li'] } })
+      .from(stage.firstElementChild).outputPdf('datauristring');
+  } finally { stage.innerHTML = ''; }
 }
 export async function downloadPdf(html, filename) {
   const lib = await loadPdfLib();

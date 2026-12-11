@@ -16,6 +16,7 @@ export const ES = {
   'foot.follow': 'Síguenos',
   'nav.owner': 'Acceso dueña', 'cta.start': 'Empezar mi solicitud',
   'rs.1': 'Escoge lo que necesitas', 'rs.2': 'Cuéntanos de tu evento', 'rs.3': 'Recibe tu cotización en menos de 24 horas',
+  'paid.h': '¡Gracias! Recibimos tu depósito.', 'paid.p': 'En breve te confirmamos la reserva por correo.',
   'b3.saddle': 'Montura y cuerda', 'b3.base': 'Base giratoria', 'b3.ring': 'Aro inflable suave', 'b3.hint': 'Arrastra para girar el toro', 'bull.photos': 'Fotos reales de nuestras fiestas. Toca una foto para verla más grande.',
   'b3.t0': 'Nuestro toro mecánico', 'b3.d0': 'Gíralo y toca las etiquetas para ver cómo funciona. Luego presiona el botón para verlo sacudirse.',
   'b3.t1': 'Montura y cuerda', 'b3.d1': 'Quien monta se agarra de la cuerda con una mano y levanta la otra. La montura acolchada le da buen agarre.',

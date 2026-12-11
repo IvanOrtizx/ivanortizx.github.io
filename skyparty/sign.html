@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rental agreement | Sky Party Rentals &amp; Decorations</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="panel/panel.css?v=5">
+<style>
+  .sign-main { max-width: 900px; margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 18px; }
+  .sign-main h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+  .sign-box { background: #fff; border: 3px solid var(--ink); border-radius: 22px; padding: 20px; box-shadow: 0 5px 0 var(--ink); display: grid; gap: 14px; }
+  .sign-box .agree { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; }
+  .sign-box .agree input { width: 24px; height: 24px; flex: none; margin-top: 2px; accent-color: var(--pink); }
+  .sign-box .typed { font: italic 700 1.6rem "Baloo 2", cursive; color: var(--sky); min-height: 1.6em; border-bottom: 2px solid var(--ink); }
+  .done { background: var(--leaf-l); border: 3px solid var(--ink); border-radius: 22px; padding: 22px; }
+  .err { color: #c22; font-weight: 800; margin: 0; }
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><span class="b1">Sky Party</span> <span class="b2">Rentals &amp; Decorations</span></a></header>
+<main class="sign-main" id="main"><p id="status">Loading your agreement...</p></main>
+<div id="pdfStage" aria-hidden="true"></div>
+<script type="module">
+import { contractDoc, downloadPdf } from './panel/docs.js?v=5';
+import { CONFIG } from './js/config.js?v=13';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const qs = new URLSearchParams(location.search), ref = qs.get('ref') || '', key = qs.get('key') || '';
+const TX = {
+  en: { h: 'Your rental agreement', p: 'Please read your agreement. To sign it, type your full name and check the box.', name: 'Your full name', agree: 'I have read and agree to this rental agreement.',
+    sign: 'Sign agreement', pdf: 'Download PDF', signing: 'Signing...', need: 'Type your full name and check the box to sign.', doneH: 'Thank you! Your agreement is signed.',
+    doneP: 'We sent you a confirmation by email. Next, you will receive the link to pay the deposit and reserve your date.', already: 'This agreement is already signed. Thank you!',
+    notFound: 'We could not find this agreement. Please use the link from your email, or text us at (805) 264-4359.', net: 'Could not connect. Check your internet and try again.' },
+  es: { h: 'Tu contrato de alquiler', p: 'Lee tu contrato. Para firmarlo, escribe tu nombre completo y marca la casilla.', name: 'Tu nombre completo', agree: 'Leí y acepto este contrato de alquiler.',
+    sign: 'Firmar contrato', pdf: 'Descargar PDF', signing: 'Firmando...', need: 'Escribe tu nombre completo y marca la casilla para firmar.', doneH: '¡Gracias! Tu contrato está firmado.',
+    doneP: 'Te enviamos una confirmación por correo. Después recibirás el enlace para pagar el depósito y apartar tu fecha.', already: 'Este contrato ya está firmado. ¡Gracias!',
+    notFound: 'No encontramos este contrato. Usa el enlace de tu correo o escríbenos al (805) 264-4359.', net: 'No se pudo conectar. Revisa tu internet e intenta de nuevo.' }
+};
+let L = TX[(navigator.language || '').startsWith('es') ? 'es' : 'en'];
+function fit() { document.querySelectorAll('.paper-wrap').forEach(w => { const p = w.firstElementChild, k = Math.min(1, w.clientWidth / 816); p.style.transform = `scale(${k})`; w.style.height = Math.ceil(p.scrollHeight * k) + 'px'; }); }
+addEventListener('resize', fit);
+async function load() {
+  let d;
+  try { d = await fetch(`${CONFIG.api}?action=contract&ref=${encodeURIComponent(ref)}&key=${encodeURIComponent(key)}`).then(r => r.json()); }
+  catch { $('#status').textContent = L.net; return; }
+  if (!d.ok) { $('#status').textContent = L.notFound; return; }
+  const lang = d.lang === 'es' ? 'es' : 'en'; L = TX[lang]; document.documentElement.lang = lang;
+  const docData = { ...d.doc, issued: new Date().toISOString() };
+  const html = () => contractDoc(d.quote, docData, lang, d.contract);
+  const signed = !!(d.contract && d.contract.signedAt);
+  $('#main').innerHTML = `<h1>${esc(L.h)}</h1><p>${esc(signed ? L.already : L.p)}</p>
+    <div class="paper-wrap"><div class="paper">${html()}</div></div>
+    ${signed ? `<div class="row-btns"><button type="button" class="btn btn-sky" id="dl">${esc(L.pdf)}</button></div>` : `
+    <form class="sign-box" id="sf" novalidate>
+      <label>${esc(L.name)}<input id="sn" autocomplete="name" required></label>
+      <div class="typed" id="typed" aria-hidden="true"></div>
+      <label class="agree"><input type="checkbox" id="sa"><span>${esc(L.agree)}</span></label>
+      <p class="err" id="se" role="alert" hidden></p>
+      <div class="row-btns"><button class="btn btn-pink btn-lg" id="sb">${esc(L.sign)}</button><button type="button" class="btn btn-sky" id="dl">${esc(L.pdf)}</button></div>
+    </form>`}`;
+  requestAnimationFrame(fit);
+  $('#dl').onclick = () => downloadPdf(html(), (lang === 'es' ? 'Contrato-' : 'Agreement-') + d.doc.ref + '.pdf');
+  if (signed) return;
+  $('#sn').oninput = e => { $('#typed').textContent = e.target.value; };
+  $('#sf').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('#sn').value.trim(), err = $('#se');
+    if (name.length < 3 || !$('#sa').checked) { err.textContent = L.need; err.hidden = false; return; }
+    const b = $('#sb'); b.disabled = true; b.textContent = L.signing; err.hidden = true;
+    try {
+      const r = await fetch(CONFIG.api, { method: 'POST', body: new URLSearchParams({ action: 'sign', ref, key, signedBy: name, agree: 'yes' }) }).then(x => x.json());
+      if (!r.ok) throw new Error(r.error);
+      d.contract = { ...d.contract, signedBy: name, signedAt: new Date().toISOString() };
+      $('#sf').outerHTML = `<div class="done" tabindex="-1" id="done"><h2>${esc(L.doneH)}</h2><p>${esc(L.doneP)}</p></div>`;
+      $('.paper').innerHTML = html(); fit(); $('#done').focus();
+    } catch { err.textContent = L.net; err.hidden = false; b.disabled = false; b.textContent = L.sign; }
+  };
+}
+load();
+</script>
+</body>
+</html>

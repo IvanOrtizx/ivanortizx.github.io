@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js?v=13';
-import { ES, DYN } from './i18n.js?v=14';
+import { ES, DYN } from './i18n.js?v=15';
 import { initBuildForm } from './form.js?v=13';
 import { initBullView } from './bullview.js?v=9';
 
@@ -137,6 +137,14 @@ document.addEventListener('langchange', () => { bp.relabel && bp.relabel(); });
 
 /* ---------------- "start my request": go straight to the first question ---------------- */
 function initStart() {
+  const paid = new URLSearchParams(location.search).get('paid');
+  if (paid) {
+    const b = document.createElement('div');
+    b.className = 'paid-banner'; b.setAttribute('role', 'status');
+    b.innerHTML = '<b data-i18n="paid.h">Thank you! Your deposit was received.</b> <span data-i18n="paid.p">We will confirm your reservation by email shortly.</span>';
+    document.querySelector('main')?.prepend(b);
+    applyLang(lang);
+  }
   const sec = document.getElementById('request'), first = document.getElementById('fLoc'), bar = document.querySelector('.mob-cta');
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="#request"]');

@@ -1,8 +1,9 @@
 // Sky Party owner panel (demo for Aurelia). Sample data lives in this file and
 // changes are kept in this browser. Requests sent from the website's form in this
 // same browser (preview mode) show up here too.
-import { quoteDoc, contractDoc, messages, totals, money, downloadPdf } from './docs.js?v=4';
-import { createAgent, parseItems } from './agent.js?v=4';
+import { quoteDoc, contractDoc, messages, totals, money, downloadPdf, pdfDataUri } from './docs.js?v=5';
+import { createAgent, parseItems } from './agent.js?v=5';
+import { CONFIG } from '../js/config.js?v=13';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -29,7 +30,16 @@ const TABS = [['home', 'tabHome'], ['requests', 'tabRequests'], ['quick', 'tabQu
 const T = {
   en: {
     demoTag: 'Demo', guideMode: 'Guide mode', loginH: 'Welcome back, Aurelia', loginP: 'This is a demo of your private panel. In the real version you sign in with your own password.',
-    enterDemo: 'Open my panel', send: 'Send', cancel: 'Cancel', save: 'Save changes', saved: 'Saved.', unsaved: 'You have changes that are not saved yet.',
+    enterDemo: 'Open my panel', send: 'Send',
+    pw: 'Password', signIn: 'Sign in', newPwP: 'Choose your own password (at least 8 characters). You will use it every time you open your panel.', newPw: 'New password', newPw2: 'Repeat the new password', savePw: 'Save my password',
+    e_password: 'That password is not right. Try again.', e_locked: 'Too many tries. Wait 10 minutes and try again.', e_short: 'Use at least 8 characters.', e_same: 'Choose a password different from the first one.', e_match: 'The two passwords are not the same.', e_net: 'Could not connect. Check your internet and try again.',
+    seeDemo: 'See the demo with sample clients', logout: 'Sign out', refresh: 'Refresh', loading: 'Loading...', sending: 'Sending...',
+    sureBodyLive: 'It goes to {name} by email ({email}). Make sure everything is right.', smsSoon: 'Texts start when the text message provider is connected.',
+    signLinkPh: '[secure link to sign online]', payLinkPh: '[secure Stripe payment link]', noEmail: 'This client has no email. Add it before sending.', noStripe: 'Stripe is not connected yet.',
+    sentLive: 'Sent. The client will get it in a minute.', errSend: 'It could not be sent: {e}',
+    ns_contract_live: 'The client is reading the contract. When they sign online, it changes here by itself.', ns_deposit_live: 'Waiting for the client to pay. When the payment arrives, it changes to Booked by itself.',
+    b_check: 'Check for updates', b_signedPaper: 'Mark as signed (on paper)', b_paidOther: 'Mark as paid (cash or other)', b_resendContract: 'Resend contract', b_resendDeposit: 'Send a new deposit link', qqNeedEmail: 'To send it, write the client\'s email.',
+    filesH: 'Photos and files', cancel: 'Cancel', save: 'Save changes', saved: 'Saved.', unsaved: 'You have changes that are not saved yet.',
     tabHome: 'Home', tabRequests: 'Requests', tabQuick: 'Quick quote', tabCalendar: 'Calendar', tabInventory: 'Inventory', tabPrices: 'Price list', tabAssistant: 'Assistant',
     search: 'Search by name, phone or reference', all: 'All', aiPh: 'Write to your assistant',
     aiNote: 'Demo: the assistant answers with simple rules and your real prices and inventory. In the final version it is a real AI that you can talk to freely.',
@@ -109,7 +119,16 @@ const T = {
   },
   es: {
     demoTag: 'Demo', guideMode: 'Modo guía', loginH: 'Bienvenida, Aurelia', loginP: 'Esta es una demostración de tu panel privado. En la versión real entras con tu propia contraseña.',
-    enterDemo: 'Abrir mi panel', send: 'Enviar', cancel: 'Cancelar', save: 'Guardar cambios', saved: 'Guardado.', unsaved: 'Tienes cambios que todavía no se han guardado.',
+    enterDemo: 'Abrir mi panel', send: 'Enviar',
+    pw: 'Contraseña', signIn: 'Entrar', newPwP: 'Escoge tu propia contraseña (mínimo 8 caracteres). La usarás cada vez que abras tu panel.', newPw: 'Contraseña nueva', newPw2: 'Repite la contraseña nueva', savePw: 'Guardar mi contraseña',
+    e_password: 'Esa contraseña no es correcta. Intenta de nuevo.', e_locked: 'Demasiados intentos. Espera 10 minutos e intenta de nuevo.', e_short: 'Usa mínimo 8 caracteres.', e_same: 'Escoge una contraseña diferente a la primera.', e_match: 'Las dos contraseñas no son iguales.', e_net: 'No se pudo conectar. Revisa tu internet e intenta de nuevo.',
+    seeDemo: 'Ver la demo con clientes de ejemplo', logout: 'Salir', refresh: 'Actualizar', loading: 'Cargando...', sending: 'Enviando...',
+    sureBodyLive: 'Le llega a {name} por correo ({email}). Revisa que todo esté bien.', smsSoon: 'Los mensajes de texto empiezan cuando se conecte el proveedor de SMS.',
+    signLinkPh: '[enlace seguro para firmar en línea]', payLinkPh: '[enlace seguro de pago de Stripe]', noEmail: 'Este cliente no tiene correo. Agrégalo antes de enviar.', noStripe: 'Stripe todavía no está conectado.',
+    sentLive: 'Enviado. El cliente lo recibirá en un minuto.', errSend: 'No se pudo enviar: {e}',
+    ns_contract_live: 'El cliente está leyendo el contrato. Cuando firme en línea, cambia aquí solo.', ns_deposit_live: 'Esperando el pago del cliente. Cuando llegue, cambia a Reservado solo.',
+    b_check: 'Revisar si hay novedades', b_signedPaper: 'Marcar como firmado (en papel)', b_paidOther: 'Marcar como pagado (efectivo u otro)', b_resendContract: 'Reenviar contrato', b_resendDeposit: 'Enviar un nuevo enlace de depósito', qqNeedEmail: 'Para enviarla, escribe el correo del cliente.',
+    filesH: 'Fotos y archivos', cancel: 'Cancelar', save: 'Guardar cambios', saved: 'Guardado.', unsaved: 'Tienes cambios que todavía no se han guardado.',
     tabHome: 'Inicio', tabRequests: 'Solicitudes', tabQuick: 'Cotización rápida', tabCalendar: 'Calendario', tabInventory: 'Inventario', tabPrices: 'Lista de precios', tabAssistant: 'Asistente',
     search: 'Buscar por nombre, teléfono o referencia', all: 'Todas', aiPh: 'Escríbele a tu asistente',
     aiNote: 'Demo: el asistente responde con reglas simples y tus precios e inventario reales. En la versión final es una IA real con la que puedes hablar libremente.',
@@ -213,9 +232,28 @@ const GROUPS = [['tent', { en: 'Tents', es: 'Carpas' }], ['jump', { en: 'Jumpers
   ['table', { en: 'Tables & chairs', es: 'Mesas y sillas' }], ['cloth', { en: 'Tablecloths', es: 'Manteles' }], ['generator', { en: 'Generator', es: 'Generador' }], ['custom', { en: 'Your new items', es: 'Tus artículos nuevos' }]];
 const groupOf = it => it.custom ? 'custom' : it.key.startsWith('tent') ? 'tent' : it.key.startsWith('jump') ? 'jump' : it.key === 'bull' ? 'bull' : it.key.startsWith('cloth') ? 'cloth' : it.key === 'generator' ? 'generator' : 'table';
 
+let LIVE = false, TOKEN = sessionStorage.getItem('sp-tok') || '', STRIPE_ON = false;
 const FRESH = () => ({ changes: {}, closed: [], own: {}, prices: {}, custom: [], guide: true, reviewLink: '', quick: null });
 let state = Object.assign(FRESH(), store.get('sp-panel2', {}));
-const save = () => store.set('sp-panel2', state);
+let settingsTimer;
+const save = () => {
+  store.set(LIVE ? 'sp-panel-live' : 'sp-panel2', LIVE ? { quick: state.quick } : state);
+  if (!LIVE) return;
+  clearTimeout(settingsTimer);
+  settingsTimer = setTimeout(() => api('saveSettings', { settings: JSON.stringify({ own: state.own, prices: state.prices, custom: state.custom, closed: state.closed, reviewLink: state.reviewLink, guide: state.guide }) }).catch(() => toast(t('e_net'))), 800);
+};
+async function api(action, params = {}) {
+  const res = await fetch(CONFIG.api, { method: 'POST', body: new URLSearchParams({ action, token: TOKEN, ...params }) });
+  const data = await res.json();
+  if (data && data.error === 'auth') { TOKEN = ''; sessionStorage.removeItem('sp-tok'); showLogin(); throw new Error('auth'); }
+  return data;
+}
+function busy(on, msg) {
+  let el = document.getElementById('busy');
+  if (!on) { el && el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'busy'; el.className = 'busy-cover'; el.setAttribute('role', 'status'); document.body.append(el); }
+  el.textContent = msg || t('loading');
+}
 const catalog = () => BASE_ITEMS.concat(state.custom).map(i => ({ ...i, own: state.own[i.key] ?? i.own }));
 const itemOf = k => catalog().find(i => i.key === k);
 const nameOf = k => { const i = itemOf(k); return i ? (i[lang] || i.en) : k; };
@@ -301,6 +339,15 @@ function loadRequests() {
 }
 let REQ = [];
 const byRef = ref => REQ.find(r => r.ref === ref);
+function replaceRow(row) { const i = REQ.findIndex(x => x.ref === row.ref); if (i >= 0) REQ[i] = row; else REQ.unshift(row); return row; }
+async function liveStatus(r, status, tl, v, extra = {}) {
+  busy(true, t('sending'));
+  try {
+    const d = await api('setStatus', { ref: r.ref, status, tl: tl || '', v: v ? JSON.stringify(v) : '', ...extra });
+    if (!d.ok) throw new Error(d.detail || d.error);
+    replaceRow(d.row);
+  } catch (e) { if (e.message !== 'auth') toast(fill(t('errSend'), { e: e.message })); } finally { busy(false); }
+}
 function update(r, fields, tl) {
   Object.assign(r, fields);
   if (tl) r.timeline.push({ at: new Date().toISOString(), ...tl });
@@ -318,7 +365,7 @@ const fWhen = iso => new Date(iso).toLocaleString(loc(), { month: 'short', day: 
 const today = () => dISO(new Date());
 const active = r => !['cancelled', 'new'].includes(r.status);
 const tlText = e => fill(t(e.key), { total: money(e.v?.total), dep: money(e.v?.dep) });
-const addr = r => [r.street, r.city, r.state, r.zip].filter(Boolean).join(', ');
+const addr = r => r.address || [r.street, r.city, r.state, r.zip].filter(Boolean).join(', ');
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { el.hidden = true; }, 3600); }
 const keyFromSize = (p, size) => p + '-' + String(size || '').replace(/ ft/g, '').replace(/\s/g, '');
 
@@ -460,10 +507,11 @@ function renderList() {
       <span class="row"><b>${r.status === 'new' ? '<span class="new-dot"></span>' : ''}${esc(r.name)}</b><span class="badge st-${r.status}">${esc(t('st')[r.status])}</span></span>
       <small>${esc(fDate(r.eventDate))} · ${esc(fTime(r.startTime))} · ${esc(r.ref)}</small>
       <span class="sub">${esc(Object.keys(r.selections || {}).filter(k => k !== 'generator' || r.selections.generator.answer !== 'no').map(k => t('sel')[k]).join(', '))} · ${esc(r.guests)} ${esc(t('guests').toLowerCase())}</span>
-    </button></li>`).join('') + `<li><button type="button" class="btn btn-sm btn-ghost" id="resetDemo">${esc(t('reset'))}</button></li>`
+    </button></li>`).join('') + (LIVE ? '' : `<li><button type="button" class="btn btn-sm btn-ghost" id="resetDemo">${esc(t('reset'))}</button></li>`)
     : `<li class="empty">${esc(t('none'))}</li>`;
 }
 function nextAction(r) {
+  if (LIVE && (r.status === 'contract' || r.status === 'deposit')) return ['check', t('b_check')];
   return { new: ['quote', t('b_quote')], quoted: ['contract', t('b_contract')], contract: ['signed', t('b_signed')], signed: ['deposit', t('b_deposit')],
     deposit: ['paid', t('b_paid')], booked: ['done', t('b_done')], completed: ['review', t('b_review')] }[r.status];
 }
@@ -474,6 +522,8 @@ function renderDetail() {
   const na = nextAction(r);
   const sec = [];
   if (r.status === 'quoted') sec.push(['quote', t('b_requote')]);
+  if (LIVE && r.status === 'contract') sec.push(['contract', t('b_resendContract')], ['signed', t('b_signedPaper')]);
+  if (LIVE && r.status === 'deposit') sec.push(['deposit', t('b_resendDeposit')], ['paid', t('b_paidOther')]);
   if (r.quote) sec.push(['viewQuote', t('b_viewQuote')]);
   if (r.contract) sec.push(['viewContract', t('b_viewContract')]);
   if (!['cancelled', 'completed', 'reviewed', 'booked'].includes(r.status)) sec.push(['cancel', t('b_cancel')]);
@@ -484,7 +534,7 @@ function renderDetail() {
       <span class="badge st-${r.status}">${esc(t('st')[r.status])}</span></div>
     ${si >= 0 ? `<ol class="progress">${t('steps').map((x, i) => `<li class="${i < si ? 'done' : i === si ? 'now' : ''}"><span></span><small>${esc(x)}</small></li>`).join('')}</ol>` : ''}
     <div class="next ${state.guide ? 'big' : ''}">
-      <div><b>${esc(t('nextStep'))}</b><p>${esc(t('ns_' + r.status))}</p></div>
+      <div><b>${esc(t('nextStep'))}</b><p>${esc(t(LIVE && ['contract', 'deposit'].includes(r.status) ? 'ns_' + r.status + '_live' : 'ns_' + r.status))}</p></div>
       ${na ? `<button type="button" class="btn btn-pink btn-lg" data-act="${na[0]}">${esc(na[1])}</button>` : ''}
     </div>
     ${sec.length ? `<div class="actions">${sec.map(([a, l]) => `<button type="button" class="btn btn-sm btn-ghost" data-act="${a}">${esc(l)}</button>`).join('')}</div>` : ''}
@@ -505,7 +555,8 @@ function renderDetail() {
       <div class="box"><h3>${esc(t('needs'))}</h3><ul class="sel">${selLines(s).map(([k, v]) => `<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>
         ${s.generator && s.generator.needsRecommendation ? `<p class="flag">${esc(t('genUnsure'))}</p>` : ''}${s.generator && s.generator.requiredByVenue ? `<p class="flag">${esc(t('extraGen'))}: ${esc(t('genVenue'))}</p>` : ''}</div>
       <div class="box"><h3>${esc(t('notes'))}</h3><p>${esc(r.notes || '—')}</p>
-        <p class="hint">${(s.decorations && s.decorations.photos) ? `${s.decorations.photos} ${esc(t('photos'))}` : ''}${r.attachments ? ` · ${r.attachments} ${esc(t('files'))}` : ''}</p></div>
+        <p class="hint">${(s.decorations && s.decorations.photos) ? `${s.decorations.photos} ${esc(t('photos'))}` : ''}${r.attachments ? ` · ${r.attachments} ${esc(t('files'))}` : ''}</p>
+        ${r.files && r.files.length ? `<h3 class="mt">${esc(t('filesH'))}</h3><ul class="files">${r.files.map((u, i) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t('filesH'))} ${i + 1}</a></li>`).join('')}</ul>` : ''}</div>
     </div>
     <div class="box mt"><h3>${esc(t('history'))}</h3><ol class="timeline">${r.timeline.slice().reverse().map(e => `<li><time>${esc(fWhen(e.at))}</time>${esc(tlText(e))}</li>`).join('')}</ol></div>`;
 }
@@ -550,9 +601,10 @@ function bindLineEditor(root, q, rerender, onAny) {
     else if (c.contains('l-qty')) q.lines[i].qty = Number(e.target.value) || 0;
     else if (c.contains('l-price')) q.lines[i].price = Number(e.target.value) || 0;
     else if (c.contains('qDisc')) q.discount = Number(e.target.value) || 0;
-    else if (c.contains('qDep')) q.deposit = Number(e.target.value) || 0;
+    else if (c.contains('qDep')) { q.deposit = Number(e.target.value) || 0; q.depManual = true; }
     else if (c.contains('qNote')) { q.note = e.target.value; onAny && onAny(); return; }
     else return;
+    if (!q.depManual && !c.contains('qDep')) { q.deposit = Math.round(totals(q).total * 0.3 / 10) * 10; const di = $('.qDep', root); if (di) di.value = q.deposit; }
     const tt = totals(q);
     $$('.amt', root).forEach((td, k) => { const l = q.lines[k]; td.textContent = money((Number(l.qty) || 0) * (Number(l.price) || 0)); });
     const b = $$('.tot-lines b', root); b[0].textContent = money(tt.subtotal); b[1].textContent = money(tt.total); b[2].textContent = money(tt.balance);
@@ -583,9 +635,10 @@ function openFlow(kind, r, opts = {}) {
 }
 function flowSteps() { return flow.kind === 'quote' ? [t('sEdit'), t('sPreview'), t('sSend')] : flow.kind === 'contract' ? [t('sReview'), t('sPreview'), t('sSend')] : [t('sPreview'), t('sSend')]; }
 function msgPreview(kind) {
-  const m = messages(kind, docData(flow.r), flow.q, lang, { reviewLink: flow.c?.reviewLink, rebookLink: 'skypartyrentalsanddecorations.com/#request' });
+  const m = messages(kind, docData(flow.r), flow.q, lang, { reviewLink: flow.c?.reviewLink, rebookLink: 'skypartyrentalsanddecorations.com/#request',
+    signLink: LIVE ? t('signLinkPh') : '', payLink: LIVE ? t('payLinkPh') : '' });
   return `<div class="msgs"><div class="msg-card"><h4>${esc(t('emailGets'))}</h4><p class="to">${esc(flow.r.email || '—')}</p><p class="subj">${esc(m.subject)}</p><pre>${esc(m.email)}</pre>${m.attach ? `<p class="att">${esc(t('attached'))}: ${esc(m.attach)}</p>` : ''}</div>
-    <div class="msg-card sms"><h4>${esc(t('smsGets'))}</h4><p class="to">${esc(flow.r.phone || '—')}</p><div class="bubble">${esc(m.sms)}</div></div></div>`;
+    <div class="msg-card sms"><h4>${esc(t('smsGets'))}</h4><p class="to">${esc(flow.r.phone || '—')}</p><div class="bubble">${esc(m.sms)}</div>${LIVE ? `<p class="soon">${esc(t('smsSoon'))}</p>` : ''}</div></div>`;
 }
 function renderFlow() {
   const k = flow.kind, st = flow.step, steps = flowSteps();
@@ -650,9 +703,12 @@ async function flowAct(a) {
   }
   if (a === 'send') {
     const title = { quote: 'sureQ', contract: 'sureC', deposit: 'sureD', review: 'sureR' }[k];
-    const ok = await confirmBox(t(title), `<p>${esc(fill(t('sureBody'), { name: r.name, email: r.email || '—', phone: r.phone || '—' }))}</p>`, t('yesSend'));
+    if (LIVE && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email || '')) { toast(t('noEmail')); return; }
+    if (LIVE && k === 'deposit' && !STRIPE_ON) { toast(t('noStripe')); return; }
+    const ok = await confirmBox(t(title), `<p>${esc(fill(t(LIVE ? 'sureBodyLive' : 'sureBody'), { name: r.name, email: r.email || '—', phone: r.phone || '—' }))}</p>`, t('yesSend'));
     if (!ok) return;
     const tt = totals(flow.q);
+    if (LIVE) { await liveSend(k, r); return; }
     if (flow.onSent) { flow.onSent(); }
     else {
       if (k === 'quote') update(r, { status: ['new', 'quoted'].includes(r.status) ? 'quoted' : r.status, quote: flow.q }, { key: 'tl_quote', v: { total: tt.total } });
@@ -666,6 +722,27 @@ async function flowAct(a) {
   }
 }
 
+async function liveSend(k, r) {
+  busy(true, t('sending'));
+  try {
+    const d0 = docData(r);
+    const m = messages(k, d0, flow.q, lang, { reviewLink: flow.c?.reviewLink, rebookLink: location.origin + location.pathname.replace(/panel\/.*$/, '') + '#request', signLink: '{SIGN_LINK}', payLink: '{PAY_LINK}' });
+    const name = (k === 'contract' ? (lang === 'es' ? 'Contrato' : 'Agreement') : (lang === 'es' ? 'Cotizacion' : 'Quote')) + '-' + r.ref + '.pdf';
+    let d;
+    if (k === 'quote' && flow.onSent) {
+      d = await api('quickSend', { email: r.email, subject: m.subject, body: m.email, pdf: await pdfDataUri(quoteDoc(flow.q, d0, lang)), filename: name });
+      if (d.ok) flow.onSent();
+    } else if (k === 'quote') d = await api('sendQuote', { ref: r.ref, quote: JSON.stringify(flow.q), subject: m.subject, body: m.email, pdf: await pdfDataUri(quoteDoc(flow.q, d0, lang)), filename: name });
+    else if (k === 'contract') d = await api('sendContract', { ref: r.ref, contract: JSON.stringify(flow.c), subject: m.subject, body: m.email, pdf: await pdfDataUri(contractDoc(flow.q, d0, lang, flow.c)), filename: name });
+    else if (k === 'deposit') d = await api('sendDeposit', { ref: r.ref, subject: m.subject, body: m.email });
+    else if (k === 'review') d = await api('sendReview', { ref: r.ref, subject: m.subject, body: m.email });
+    if (!d || !d.ok) throw new Error((d && (d.detail || d.error)) || 'error');
+    if (d.row) replaceRow(d.row);
+    $('#flow').close(); toast(t('sentLive')); refresh();
+  } catch (e) { if (e.message !== 'auth') toast(fill(t('errSend'), { e: e.message })); }
+  finally { busy(false); }
+}
+
 async function act(a) {
   const r = byRef(current); if (!r) return;
   if (a === 'quote') return openFlow('quote', r);
@@ -674,6 +751,14 @@ async function act(a) {
   if (a === 'review') return openFlow('review', r);
   if (a === 'viewQuote') return openFlow('quote', r, { step: 1, viewOnly: true, q: r.quote });
   if (a === 'viewContract') return openFlow('contract', r, { step: 1, viewOnly: true });
+  if (a === 'check') { await loadLive(); return refresh(); }
+  if (LIVE) {
+    if (a === 'signed' && await confirmBox(t('markSignedQ'), '', t('confirm'))) await liveStatus(r, 'signed', 'tl_signed', null, { contract: JSON.stringify({ ...(r.contract || {}), signedBy: r.name + ' (paper)', signedAt: new Date().toISOString() }) });
+    if (a === 'paid' && await confirmBox(t('markPaidQ'), `<p>${esc(t('markPaidB'))}</p>`, t('confirm'))) await liveStatus(r, 'booked', 'tl_paid', { dep: totals(r.quote || defaultQuote(r)).deposit });
+    if (a === 'done' && await confirmBox(t('doneQ'), `<p>${esc(t('doneB'))}</p>`, t('confirm'))) await liveStatus(r, 'completed', 'tl_done');
+    if (a === 'cancel' && await confirmBox(t('cancelQ'), `<p>${esc(t('cancelB'))}</p>`, t('b_cancel'))) await liveStatus(r, 'cancelled', 'tl_cancel');
+    return refresh();
+  }
   if (a === 'signed') { if (await confirmBox(t('markSignedQ'), `<p>${esc(t('markSignedB'))}</p>`, t('confirm'))) update(r, { status: 'signed', contract: { ...(r.contract || {}), signedBy: r.name, signedAt: new Date().toISOString() } }, { key: 'tl_signed' }); }
   if (a === 'paid') { if (await confirmBox(t('markPaidQ'), `<p>${esc(t('markPaidB'))}</p>`, t('confirm'))) update(r, { status: 'booked' }, { key: 'tl_paid', v: { dep: totals(r.quote || defaultQuote(r)).deposit } }); }
   if (a === 'done') { if (await confirmBox(t('doneQ'), `<p>${esc(t('doneB'))}</p>`, t('confirm'))) update(r, { status: 'completed' }, { key: 'tl_done' }); }
@@ -723,6 +808,7 @@ function renderQuick() {
   };
   $('#qqSend').onclick = () => {
     if (!Q.name) { toast(t('qqNeedName')); $('#qqName').focus(); return; }
+    if (LIVE && !Q.email) { toast(t('qqNeedEmail')); $('#qqEmail').focus(); return; }
     if (!Q.phone && !Q.email) { toast(t('qqNeedContact')); $('#qqPhone').focus(); return; }
     const fake = { ref: Q.ref, name: Q.name, phone: Q.phone, email: Q.email, eventDate: Q.eventDate || today(), created: new Date().toISOString(), status: 'new', selections: {}, timeline: [] };
     openFlow('quote', fake, { step: 1, q: Q.q, onSent: () => { state.quick = blankQuick(); save(); } });
@@ -853,8 +939,60 @@ function applyLang() {
 }
 function refresh() { if (currentTab === 'requests') { renderTabs(); renderList(); renderDetail(); } else openTab(currentTab, true); }
 
-$$('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); $('#aiLog').innerHTML = ''; if (!$('#app').hidden) openTab(currentTab, true); }));
-$('#enterDemo').addEventListener('click', () => { sessionStorage.setItem('sp-panel-in', '1'); start(); });
+$$('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; applyLang(); $('#aiLog').innerHTML = ''; if (!$('#app').hidden) openTab(currentTab, true); else if ($('#pwForm').hidden) showLogin(); }));
+$('#enterDemo').addEventListener('click', () => { sessionStorage.setItem('sp-panel-in', '1'); LIVE = false; start(); });
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#loginErr'); err.hidden = true; $('#loginBtn').disabled = true;
+  try {
+    const d = await fetch(CONFIG.api, { method: 'POST', body: new URLSearchParams({ action: 'login', password: $('#pw').value }) }).then(r => r.json());
+    if (!d.ok) { err.textContent = t('e_' + d.error) !== 'e_' + d.error ? t('e_' + d.error) : d.error; err.hidden = false; return; }
+    TOKEN = d.token; sessionStorage.setItem('sp-tok', TOKEN); $('#pw').value = '';
+    if (d.mustChange) { $('#loginForm').hidden = true; $('#pwForm').hidden = false; $('#pw1').focus(); return; }
+    startLive();
+  } catch { err.textContent = t('e_net'); err.hidden = false; } finally { $('#loginBtn').disabled = false; }
+});
+$('#pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#pwErr'); err.hidden = true;
+  if ($('#pw1').value !== $('#pw2').value) { err.textContent = t('e_match'); err.hidden = false; return; }
+  try {
+    const d = await api('changePassword', { newPassword: $('#pw1').value });
+    if (!d.ok) { err.textContent = t('e_' + d.error); err.hidden = false; return; }
+    $('#pwForm').hidden = true; startLive();
+  } catch (x) { if (x.message !== 'auth') { err.textContent = t('e_net'); err.hidden = false; } }
+});
+$('#logout').addEventListener('click', () => { TOKEN = ''; sessionStorage.removeItem('sp-tok'); location.reload(); });
+$('#refresh').addEventListener('click', async () => { await loadLive(); refresh(); });
+function showLogin() {
+  $('#app').hidden = true; $('#login').hidden = false; $('#guideSw').hidden = true; $('#logout').hidden = true;
+  const live = !!CONFIG.api;
+  $('#loginForm').hidden = !live; $('#pwForm').hidden = true;
+  $('#demoP').hidden = live; $('#enterDemo').textContent = live ? t('seeDemo') : t('enterDemo');
+  if (live) setTimeout(() => $('#pw').focus(), 50);
+}
+async function loadLive() {
+  busy(true);
+  try {
+    const d = await api('list');
+    if (!d.ok) throw new Error(d.error);
+    REQ = d.rows; STRIPE_ON = !!d.stripe;
+    const s = d.settings || {};
+    ['own', 'prices', 'custom', 'closed', 'reviewLink', 'guide'].forEach(k => { if (s[k] !== undefined) state[k] = s[k]; });
+    $('#guideOn').checked = !!state.guide;
+  } catch (e) { if (e.message !== 'auth') toast(t('e_net')); throw e; } finally { busy(false); }
+}
+async function startLive() {
+  LIVE = true;
+  state = Object.assign(FRESH(), store.get('sp-panel-live', {}));
+  try { await loadLive(); } catch { return; }
+  $('#login').hidden = true; $('#app').hidden = false; $('#guideSw').hidden = false; $('#logout').hidden = false; $('#refresh').hidden = false; $('#demoTag').hidden = true;
+  current = REQ.find(r => r.status === 'new')?.ref || REQ[0]?.ref;
+  calSel = today(); calMonth = new Date(pDate(calSel).getFullYear(), pDate(calSel).getMonth(), 1);
+  openTab('home');
+  clearInterval(startLive.timer);
+  startLive.timer = setInterval(async () => { if (document.hidden || $('#flow').open || $('#dlg').open) return; try { await loadLive(); if (['home', 'requests', 'calendar'].includes(currentTab)) refresh(); } catch { /* shown */ } }, 120000);
+}
 $('#guideOn').addEventListener('change', e => { state.guide = e.target.checked; save(); renderGuide(); renderDetail(); if (!state.guide) toast(t('guideOff')); });
 document.addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]'); if (tab) return openTab(tab.dataset.tab);
@@ -911,6 +1049,8 @@ $('#aiQuick').addEventListener('click', e => { const b = e.target.closest('[data
 addEventListener('beforeunload', e => { if (Object.keys(invDraft).length || Object.keys(priceDraft).length) { e.preventDefault(); e.returnValue = ''; } });
 
 function start() {
+  state = Object.assign(FRESH(), store.get('sp-panel2', {}));
+  $('#demoTag').hidden = false;
   $('#login').hidden = true; $('#app').hidden = false; $('#guideSw').hidden = false; $('#guideOn').checked = !!state.guide;
   REQ = loadRequests();
   current = REQ.find(r => r.status === 'new')?.ref || REQ[0]?.ref;
@@ -919,4 +1059,6 @@ function start() {
   openTab('home');
 }
 applyLang();
-if (sessionStorage.getItem('sp-panel-in')) start();
+if (CONFIG.api && TOKEN) startLive();
+else if (!CONFIG.api && sessionStorage.getItem('sp-panel-in')) start();
+else showLogin();

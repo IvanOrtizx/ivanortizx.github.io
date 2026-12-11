@@ -6,14 +6,15 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Owner panel | Sky Party Rentals &amp; Decorations</title>
 <link rel="icon" href="../img/favicon.png">
-<link rel="stylesheet" href="panel.css?v=4">
+<link rel="stylesheet" href="panel.css?v=5">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="../"><span class="b1">Sky Party</span> <span class="b2">Rentals &amp; Decorations</span></a>
-  <span class="demo-tag" data-t="demoTag">Demo</span>
+  <span class="demo-tag" id="demoTag" data-t="demoTag" hidden>Demo</span>
   <div class="top-r">
     <label class="guide-sw" id="guideSw" hidden><input type="checkbox" id="guideOn" checked><span class="sw" aria-hidden="true"></span><span data-t="guideMode">Guide mode</span></label>
+    <button type="button" class="btn btn-sm btn-ghost" id="logout" data-t="logout" hidden>Sign out</button>
     <div class="lang" role="group" aria-label="Language / Idioma">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="es" aria-pressed="false">ES</button>
@@ -24,8 +25,20 @@
 <main id="login" class="login">
   <div class="login-card">
     <h1 data-t="loginH">Welcome back, Aurelia</h1>
-    <p data-t="loginP">This is a demo of your private panel. In the real version you sign in with your own password.</p>
-    <button type="button" class="btn btn-pink btn-lg" id="enterDemo" data-t="enterDemo">Open my panel</button>
+    <form id="loginForm" class="login-form" hidden>
+      <label><span data-t="pw">Password</span><input type="password" id="pw" autocomplete="current-password" required></label>
+      <button class="btn btn-pink btn-lg" id="loginBtn" data-t="signIn">Sign in</button>
+      <p class="login-err" id="loginErr" role="alert" hidden></p>
+    </form>
+    <form id="pwForm" class="login-form" hidden>
+      <p data-t="newPwP">Choose your own password (at least 8 characters). You will use it every time you open your panel.</p>
+      <label><span data-t="newPw">New password</span><input type="password" id="pw1" autocomplete="new-password" minlength="8" required></label>
+      <label><span data-t="newPw2">Repeat the new password</span><input type="password" id="pw2" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn btn-pink btn-lg" data-t="savePw">Save my password</button>
+      <p class="login-err" id="pwErr" role="alert" hidden></p>
+    </form>
+    <p data-t="loginP" id="demoP">This is a demo of your private panel. In the real version you sign in with your own password.</p>
+    <button type="button" class="btn btn-ghost" id="enterDemo" data-t="enterDemo">Open my panel</button>
   </div>
 </main>
 
@@ -38,6 +51,7 @@
   <section class="tab" id="tab-requests" hidden>
     <div class="toolbar">
       <input type="search" id="q" data-tp="search" placeholder="Search by name, phone or reference">
+      <button type="button" class="btn btn-sm btn-sky" id="refresh" data-t="refresh" hidden>Refresh</button>
       <div class="chips" id="filters"></div>
     </div>
     <div class="layout">
@@ -94,6 +108,6 @@
 </dialog>
 
 <div id="pdfStage" aria-hidden="true"></div>
-<script type="module" src="panel.js?v=4"></script>
+<script type="module" src="panel.js?v=5"></script>
 </body>
 </html>
