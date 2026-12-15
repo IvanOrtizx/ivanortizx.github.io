@@ -2,6 +2,8 @@
  * iaHuila - Series con IA: lista de espera y accesos al curso
  * -----------------------------------------------------------
  * Pestaña "Lista": cada persona que se anota en camott.com/ia_huila/aprende.
+ * Pestaña "Visitas": cada vez que alguien abre una de las páginas (aunque no se anote).
+ * Pestaña "Resumen": cuántas visitas, personas distintas e inscritos, por origen.
  * Pestaña "Accesos": los compradores del curso completo (camott.com/ia_huila/curso-completo).
  *   Para dar acceso: menú iaHuila > Dar acceso a un comprador.
  *   Para quitarlo: desmarca la casilla "Activo" de esa persona.
@@ -49,6 +51,7 @@ function doGet() {
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'access') return access_(p);
+  if (p.action === 'visit') return visit_(p);
   const lock = LockService.getScriptLock();
   try {
     if (p.company) return json_({ ok: true });                         // trampa para bots
@@ -79,7 +82,7 @@ function doPost(e) {
     }
     const first = name.split(' ')[0];
     const msg = SETTINGS.LAUNCH_MESSAGE.replace('{nombre}', first);
-    const wa = '=HYPERLINK("https://wa.me/' + digits + '?text=' + encodeURIComponent(msg) + '";"Abrir chat")';
+    const wa = '=HYPERLINK("https://wa.me/' + digits + '?text=' + encodeURIComponent(msg) + '","Abrir chat")';
     const row = HEADERS.map(h => ({
       'Fecha': now_(), 'Estado': 'Nuevo', 'Nombre': name, 'WhatsApp': "'" + phone, 'Enviar por WhatsApp': wa,
       'Correo': email, 'Para qué': clean_(p.goal, 60), 'País': clean_(p.country, 40),
@@ -117,6 +120,7 @@ function setup() {
   const sh = sheet_();
   statusRule_(sh);
   accessSheet_();
+  visitSheet_();
   SpreadsheetApp.getActive().toast('Listo. Ahora implementa como aplicación web.');
 }
 
@@ -147,6 +151,67 @@ function statusRule_(sh) {
 
 
 /* ------------------------------------------------------------------ */
+/*  Visitas                                                            */
+/* ------------------------------------------------------------------ */
+const V_HEADERS = ['Fecha', 'Día', 'Página', 'Origen', 'Viene de', 'Dispositivo', 'Visitante'];
+
+function visit_(p) {
+  try {
+    const sh = visitSheet_();
+    const d = new Date();
+    sh.appendRow([
+      Utilities.formatDate(d, SETTINGS.TIMEZONE, 'yyyy-MM-dd HH:mm'),
+      Utilities.formatDate(d, SETTINGS.TIMEZONE, 'yyyy-MM-dd'),
+      clean_(p.page, 80), clean_(p.src, 40) || 'directo', clean_(p.ref, 120),
+      clean_(p.dev, 20), clean_(p.vid, 20)
+    ]);
+  } catch (e) {}
+  return json_({ ok: true });
+}
+
+function visitSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Visitas');
+  if (!sh) {
+    sh = ss.insertSheet('Visitas');
+    sh.getRange(1, 1, 1, V_HEADERS.length).setValues([V_HEADERS]).setFontWeight('bold')
+      .setBackground('#120f2b').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    summarySheet_();
+  }
+  return sh;
+}
+
+/* Pestaña Resumen con fórmulas: se actualiza sola. */
+function summarySheet_() {
+  const ss = SpreadsheetApp.getActive();
+  if (ss.getSheetByName('Resumen')) return;
+  const sh = ss.insertSheet('Resumen', 0);
+  const rows = [
+    ['Página para anotarse (aprende)', ''],
+    ['Visitas totales', '=COUNTIF(Visitas!C:C,"*aprende*")'],
+    ['Personas distintas', '=IFERROR(COUNTUNIQUE(FILTER(Visitas!G2:G,ISNUMBER(SEARCH("aprende",Visitas!C2:C)))),0)'],
+    ['Visitas desde la historia', '=COUNTIFS(Visitas!C:C,"*aprende*",Visitas!D:D,"historia")'],
+    ['Visitas hoy', '=COUNTIFS(Visitas!C:C,"*aprende*",Visitas!B:B,TEXT(TODAY(),"yyyy-mm-dd"))'],
+    ['Inscritos', '=MAX(COUNTA(Lista!C:C)-1,0)'],
+    ['Inscritos desde la historia', '=COUNTIF(Lista!L:L,"historia")'],
+    ['De cada 100 personas, se anotan', '=IFERROR(ROUND(B6/B3*100,1),0)'],
+    ['', ''],
+    ['Formación gratis (curso)', ''],
+    ['Visitas totales', '=COUNTIF(Visitas!C:C,"*/curso/*")'],
+    ['Personas distintas', '=IFERROR(COUNTUNIQUE(FILTER(Visitas!G2:G,ISNUMBER(SEARCH("/curso/",Visitas!C2:C)))),0)'],
+    ['', ''],
+    ['Página principal (ia_huila)', ''],
+    ['Visitas totales', '=COUNTIF(Visitas!C:C,"/ia_huila/")'],
+    ['', ''],
+    ['Visitas por origen (todas las páginas)', '=QUERY(Visitas!A:G,"select D, count(D) where D is not null group by D order by count(D) desc label count(D) \'Visitas\'",1)']
+  ];
+  sh.getRange(1, 1, rows.length, 2).setValues(rows);
+  [1, 10, 14, 17].forEach(r => sh.getRange(r, 1).setFontWeight('bold').setFontColor('#ff6b1f'));
+  sh.setColumnWidth(1, 280); sh.setColumnWidth(2, 160);
+}
+
+/* ------------------------------------------------------------------ */
 /*  Accesos al curso completo                                          */
 /* ------------------------------------------------------------------ */
 function onOpen() {
@@ -171,7 +236,7 @@ function giveAccess() {
   const sh = accessSheet_();
   sh.insertRowAfter(1);
   sh.getRange(2, 1, 1, A_HEADERS.length).setValues([[now_(), name, "'+" + digits, code, true,
-    '=HYPERLINK("https://wa.me/' + digits + '?text=' + encodeURIComponent(msg) + '";"Enviar acceso")', '', 0, '']]);
+    '=HYPERLINK("https://wa.me/' + digits + '?text=' + encodeURIComponent(msg) + '","Enviar acceso")', '', 0, '']]);
   sh.getRange(2, AC('Activo')).insertCheckboxes().check();
   ui.alert('Listo. Código de ' + first + ': ' + code + '\nToca "Enviar acceso" en su fila para mandárselo por WhatsApp.');
 }
