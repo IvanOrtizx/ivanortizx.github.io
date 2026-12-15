@@ -100,10 +100,8 @@ function doPost(e) {
         to: email,
         name: 'Camilo de iaHuila',
         subject: 'Quedaste en la lista de Series con IA',
-        body: 'Hola ' + first + ',\n\nYa quedaste en la lista. El viernes 18 de diciembre te envío por WhatsApp el enlace de la formación gratis: ' +
-          'cómo crear series de falso documental con IA, de la idea a la publicación, con el caso real de El Pesebre.\n\n' +
-          'Mientras tanto, ve pensando en un tema para tu serie: tu negocio, un producto o algo que te guste.\n\n' +
-          'Camilo Ortiz Motta\niaHuila · @ia_Huila\nWhatsApp +57 321 397 3458'
+        body: 'Hola ' + first + ', ya quedaste en la lista. El viernes 18 de diciembre te envío por WhatsApp el enlace de la formación gratis de Series con IA. Camilo Ortiz Motta · iaHuila · WhatsApp +57 321 397 3458',
+        htmlBody: confirmHtml_(first)
       });
     }
     return json_({ ok: true });
@@ -216,6 +214,57 @@ function code_() {
   let s = '';
   for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
   return s;
+}
+
+/* Correo de confirmación con el estilo de iaHuila */
+function confirmHtml_(first) {
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const wa = 'https://wa.me/573213973458?text=' + encodeURIComponent('Hola Camilo, ya me anoté a Series con IA.');
+  const F = "font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;";
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>' +
+  '<body style="margin:0;padding:0;background:#120f2b;">' +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#120f2b;"><tr><td align="center" style="padding:28px 14px;">' +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#1b1838;border-radius:22px;border:1px solid #3a2f63;">' +
+  // cabecera
+  '<tr><td style="padding:26px 28px 0 28px;' + F + '">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+    '<td style="padding-right:10px;"><img src="https://camott.com/ia_huila/img/logo.jpg" width="38" height="38" alt="iaHuila" style="display:block;border-radius:50%;border:2px solid #ff6b1f;"></td>' +
+    '<td style="' + F + 'font-size:15px;font-weight:900;color:#ffffff;">ia<span style="color:#ff6b1f;">Huila</span> · Series con IA</td>' +
+    '</tr></table></td></tr>' +
+  // título
+  '<tr><td style="padding:26px 28px 0 28px;' + F + '">' +
+    '<div style="font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#22d3ee;">Formación gratis</div>' +
+    '<div style="font-size:34px;line-height:1.05;font-weight:900;letter-spacing:-1px;color:#ffffff;margin-top:10px;">' + esc(first) + ', quedaste<br><span style="color:#ff6b1f;">en la lista</span></div>' +
+    '<p style="font-size:16px;line-height:1.6;color:#c9c5e0;margin:16px 0 0 0;">El viernes te envío por WhatsApp el enlace de la formación. Te voy a mostrar cómo creo series de falso documental con IA, de la idea a la publicación, con el caso real de El Pesebre.</p>' +
+    '<div style="margin-top:16px;"><span style="display:inline-block;background:#fcc43c;color:#120f2b;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;">Viernes 18 de diciembre · gratis</span></div>' +
+  '</td></tr>' +
+  // imagen
+  '<tr><td style="padding:22px 28px 0 28px;"><img src="https://camott.com/ia_huila/aprende/img/A.jpg" width="504" alt="San José, director del pesebre" style="display:block;width:100%;max-width:504px;height:auto;border-radius:16px;border:1px solid #3a2f63;"></td></tr>' +
+  // cifras
+  '<tr><td style="padding:18px 28px 0 28px;' + F + '">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+    '<td width="50%" style="padding:12px 14px;background:#120f2b;border-radius:12px;' + F + '"><div style="font-size:24px;font-weight:900;color:#ff6b1f;">2.147.848</div><div style="font-size:13px;color:#c9c5e0;">vistas del capítulo 1</div></td>' +
+    '<td width="8"></td>' +
+    '<td width="50%" style="padding:12px 14px;background:#120f2b;border-radius:12px;' + F + '"><div style="font-size:24px;font-weight:900;color:#ffffff;">93%</div><div style="font-size:13px;color:#c9c5e0;">de gente que no me seguía</div></td>' +
+    '</tr></table></td></tr>' +
+  // tarea
+  '<tr><td style="padding:22px 28px 0 28px;' + F + '">' +
+    '<div style="padding:16px 18px;border-radius:14px;background:#2a1f2e;border:1px solid #6b4a1f;">' +
+    '<div style="font-size:15px;font-weight:800;color:#fcc43c;">Mientras tanto</div>' +
+    '<div style="font-size:15px;line-height:1.55;color:#c9c5e0;margin-top:4px;">Ve pensando en un tema para tu serie: tu negocio, un producto o algo que te guste. En la formación lo vas a convertir en tu primera idea.</div>' +
+    '</div></td></tr>' +
+  // botón
+  '<tr><td align="center" style="padding:24px 28px 0 28px;">' +
+    '<a href="' + wa + '" style="display:inline-block;background:#ff6b1f;color:#ffffff;' + F + 'font-size:16px;font-weight:800;text-decoration:none;padding:15px 28px;border-radius:999px;">Escríbeme por WhatsApp</a>' +
+  '</td></tr>' +
+  // firma
+  '<tr><td style="padding:26px 28px 28px 28px;' + F + '">' +
+    '<div style="border-top:1px solid #3a2f63;padding-top:18px;font-size:14px;line-height:1.5;color:#c9c5e0;">' +
+    '<b style="color:#ffffff;">Camilo Ortiz Motta</b> · iaHuila · @ia_Huila<br>WhatsApp +57 321 397 3458 · <a href="https://camott.com/ia_huila/" style="color:#fcc43c;">camott.com/ia_huila</a>' +
+    '</div></td></tr>' +
+  '</table>' +
+  '<div style="' + F + 'font-size:12px;color:#8f8ab0;margin-top:14px;max-width:560px;">Recibes este correo porque te anotaste en camott.com/ia_huila/aprende. Si no quieres recibir más mensajes, respóndelo con la palabra BAJA.</div>' +
+  '</td></tr></table></body></html>';
 }
 
 function now_() { return Utilities.formatDate(new Date(), SETTINGS.TIMEZONE, 'yyyy-MM-dd HH:mm'); }
