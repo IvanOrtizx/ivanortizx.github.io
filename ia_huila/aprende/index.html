@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series con IA · Anótate gratis</title>
+<meta name="description" content="Aprende a crear series de falso documental con IA, como El Pesebre de iaHuila. Formación gratis el viernes 18 de diciembre. Anótate y te llega el enlace.">
+<meta property="og:title" content="¿Quieres aprender a hacer historias como esta?">
+<meta property="og:description" content="Formación gratis de Series con IA, el viernes 18 de diciembre. Anótate y te llega el enlace.">
+<meta property="og:image" content="https://camott.com/ia_huila/aprende/img/A.jpg">
+<meta property="og:url" content="https://camott.com/ia_huila/aprende/">
+<link rel="icon" href="../img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120f2b;--card:#1f1d37;--soft:#c9c5e0;--line:rgba(255,255,255,.14);--or:#ff6b1f;--pk:#ff3d8b;--ye:#fcc43c;--acc:#22d3ee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(80vw 50vh at 0% 0%,#3a1d75 0%,rgba(58,29,117,0) 70%),radial-gradient(70vw 45vh at 100% 0%,rgba(255,107,31,.4) 0%,rgba(255,107,31,0) 70%),var(--bg);background-attachment:fixed;color:#fff;font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.02;margin:0}
+h1{font-size:clamp(34px,6vw,56px)}h1 em,h2 em{font-style:normal;color:var(--or);display:block}
+p{margin:0 0 12px}
+a{color:inherit}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.top{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px}
+.top img{width:36px;height:36px;border-radius:50%;border:2px solid var(--or)}.top b{color:var(--or)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.phone{position:relative;max-width:420px;margin:0 auto;width:100%}
+.phone video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:#000;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.quote{position:absolute;left:14px;right:14px;bottom:14px;padding:10px 14px;border-radius:14px;background:rgba(18,15,43,.82);font-weight:800;font-size:15px}
+.quote small{display:block;color:var(--ye);font-size:13px;font-weight:700}
+.snd{position:absolute;top:12px;right:12px;border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(18,15,43,.85);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.kick{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+.lead{font-size:clamp(17px,1.7vw,19px);color:var(--soft);margin-top:16px}
+.date{display:inline-flex;gap:8px;align-items:center;margin-top:6px;padding:8px 14px;border-radius:999px;background:var(--ye);color:#120f2b;font-weight:800;font-size:15px}
+.stat{margin-top:18px;color:var(--soft);font-size:15px}.stat b{font-weight:900;font-size:22px;color:#fff}
+form,.done{margin-top:22px;padding:clamp(18px,3vw,26px);border-radius:22px;background:linear-gradient(160deg,#2d2a55,#18163a);border:1px solid rgba(252,196,60,.4)}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+.f{margin-bottom:14px}
+input[type=text],input[type=tel],input[type=email],select{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:#fff;font-size:16px}
+.ph{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600;cursor:pointer}
+.chips input{accent-color:var(--or)}
+.chips label:has(input:checked){background:var(--or);border-color:var(--or)}
+.ok{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--soft);font-weight:500;cursor:pointer}
+.ok input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--or)}
+.go{width:100%;margin-top:16px;border:0;border-radius:999px;min-height:54px;font-weight:800;font-size:17px;color:#fff;background:var(--or);box-shadow:0 14px 30px rgba(255,107,31,.3);cursor:pointer}
+.go:disabled{opacity:.6;cursor:default}
+.err{color:#ffb4c8;font-size:14px;margin:10px 0 0;min-height:1em}
+.hp{position:absolute;left:-9999px}
+.done{display:none}
+.done h2{font-size:clamp(28px,4vw,40px)}
+.done .lead{margin-top:10px}
+.wa{display:block;text-align:center;margin-top:16px;border-radius:999px;padding:14px 18px;font-weight:800;text-decoration:none;background:var(--or)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:40px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--soft);font-size:15px}
+.how b{display:block;color:#fff;font-weight:800;font-size:17px;margin-bottom:2px}
+.foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="../img/logo.jpg" alt=""><span>ia<b>Huila</b> · Series con IA</span></div>
+
+  <div class="grid">
+    <div class="phone">
+      <video id="v" src="vid/jose.mp4" poster="img/A.jpg" autoplay muted loop playsinline preload="metadata"></video>
+      <button class="snd" id="snd" type="button">Activar sonido</button>
+      <div class="quote"><small>San José, director del pesebre</small>"¿Listo? ¿Ya está grabando?"</div>
+    </div>
+
+    <div>
+      <span class="kick">Formación gratis</span>
+      <h1>¿Quieres aprender a hacer <em>historias como esta?</em></h1>
+      <p class="lead">Te enseño paso a paso cómo creo series de falso documental con IA, de la idea a la publicación. Para tu cuenta, para tu negocio o por puro gusto.</p>
+      <span class="date">Viernes 18 de diciembre · gratis</span>
+      <p class="stat"><b>1.946.898</b> vistas tiene el capítulo 1 de El Pesebre.</p>
+
+      <form id="f" novalidate>
+        <div class="f"><label for="name">Tu nombre</label><input id="name" name="name" type="text" autocomplete="name" required maxlength="80"></div>
+        <div class="f"><label for="phone">Tu WhatsApp</label>
+          <div class="ph">
+            <select id="cc" name="cc" aria-label="Indicativo del país">
+              <option value="57" data-c="Colombia">CO +57</option><option value="52" data-c="México">MX +52</option><option value="1" data-c="Estados Unidos">US +1</option><option value="34" data-c="España">ES +34</option><option value="54" data-c="Argentina">AR +54</option><option value="56" data-c="Chile">CL +56</option><option value="51" data-c="Perú">PE +51</option><option value="593" data-c="Ecuador">EC +593</option><option value="58" data-c="Venezuela">VE +58</option><option value="506" data-c="Costa Rica">CR +506</option><option value="507" data-c="Panamá">PA +507</option><option value="502" data-c="Guatemala">GT +502</option><option value="503" data-c="El Salvador">SV +503</option><option value="504" data-c="Honduras">HN +504</option><option value="591" data-c="Bolivia">BO +591</option><option value="595" data-c="Paraguay">PY +595</option><option value="598" data-c="Uruguay">UY +598</option><option value="1809" data-c="República Dominicana">DO +1</option><option value="" data-c="Otro">Otro</option>
+            </select>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567" required>
+          </div>
+        </div>
+        <div class="f"><label for="email">Tu correo <span style="color:var(--soft);font-weight:500">(opcional)</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120"></div>
+        <div class="f"><label>¿Para qué lo quieres?</label>
+          <div class="chips">
+            <label><input type="radio" name="goal" value="Para mi cuenta"> Para mi cuenta</label>
+            <label><input type="radio" name="goal" value="Para mi negocio"> Para mi negocio</label>
+            <label><input type="radio" name="goal" value="Por curiosidad"> Por curiosidad</label>
+          </div>
+        </div>
+        <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="ok"><input type="checkbox" id="consent" required><span id="ctext">Autorizo a Camilo Ortiz Motta (iaHuila) a guardar estos datos para enviarme por WhatsApp o correo la formación gratis e información de sus cursos. Puedo pedir que los borren cuando quiera escribiendo al +57 321 397 3458.</span></label>
+        <button class="go" id="go" type="submit">Quiero la formación gratis</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+
+      <div class="done" id="done">
+        <span class="kick">Listo</span>
+        <h2 id="dh">Quedaste <em>en la lista</em></h2>
+        <p class="lead">El viernes 18 de diciembre te llega el enlace por WhatsApp. Mientras tanto, ve pensando en un tema para tu serie: tu negocio, un producto o algo que te guste.</p>
+        <a class="wa" id="wa" href="https://wa.me/573213973458" target="_blank" rel="noopener">Escríbeme por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="how">
+    <div><b>La idea</b>Cómo convertir tu tema en un falso documental que la gente comparte.</div>
+    <div><b>Los prompts</b>Mis prompts reales de imagen y de video, y cómo adaptarlos a tu idea.</div>
+    <div><b>El método</b>Por qué este formato funciona y no parece un anuncio.</div>
+  </div>
+
+  <div class="foot"><span>Camilo Ortiz Motta · iaHuila · @ia_Huila</span><a href="../">camott.com/ia_huila</a></div>
+</div>
+
+<script>
+{
+// URL de la aplicación web de Google Apps Script (termina en /exec). Ver apps-script/Code.gs.
+// Mientras esté vacía, el formulario abre WhatsApp con los datos ya escritos.
+const API = '';
+const $ = id => document.getElementById(id);
+const v = $('v'), snd = $('snd');
+snd.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } snd.textContent = v.muted ? 'Activar sonido' : 'Silenciar'; });
+
+const qs = new URLSearchParams(location.search);
+const f = $('f'), err = $('err'), go = $('go');
+f.addEventListener('submit', async e => {
+  e.preventDefault(); err.textContent = '';
+  const name = $('name').value.trim();
+  const cc = $('cc').value, country = $('cc').selectedOptions[0].dataset.c;
+  const local = $('phone').value.replace(/\D/g, '');
+  const phone = (cc ? '+' + cc : '+') + local.replace(/^0+/, '');
+  const email = $('email').value.trim();
+  const goal = (f.querySelector('input[name=goal]:checked') || {}).value || '';
+  if (name.length < 2) { err.textContent = 'Escribe tu nombre.'; $('name').focus(); return; }
+  if (local.length < 7) { err.textContent = 'Revisa tu número de WhatsApp.'; $('phone').focus(); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Revisa tu correo, o déjalo vacío.'; $('email').focus(); return; }
+  if (!$('consent').checked) { err.textContent = 'Necesito tu autorización para guardar tus datos y enviarte la formación.'; return; }
+  const first = name.split(' ')[0];
+  const done = () => { f.style.display = 'none'; $('dh').innerHTML = ''; $('dh').append(first + ', quedaste'); const em = document.createElement('em'); em.textContent = 'en la lista'; $('dh').append(em); $('done').style.display = 'block'; $('done').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  if (!API) {
+    const msg = `Hola Camilo, quiero la formación gratis de Series con IA.\nNombre: ${name}\nWhatsApp: ${phone}` + (email ? `\nCorreo: ${email}` : '') + (goal ? `\nLo quiero: ${goal.toLowerCase()}` : '');
+    window.open('https://wa.me/573213973458?text=' + encodeURIComponent(msg), '_blank');
+    done(); return;
+  }
+  go.disabled = true; go.textContent = 'Enviando...';
+  const body = new FormData();
+  Object.entries({ name, phone, email, goal, country, consent: 'yes', consentText: $('ctext').textContent, company: f.company.value,
+    page: location.pathname, utm_source: qs.get('utm_source') || '', utm_campaign: qs.get('utm_campaign') || '' }).forEach(([k, x]) => body.append(k, x));
+  try {
+    const res = await fetch(API, { method: 'POST', body });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.error || 'error');
+    done();
+  } catch (x) {
+    err.textContent = 'No se pudo enviar. Inténtalo de nuevo o escríbeme por WhatsApp al +57 321 397 3458.';
+  } finally { go.disabled = false; go.textContent = 'Quiero la formación gratis'; }
+});
+}
+</script>
+</body>
+</html>
