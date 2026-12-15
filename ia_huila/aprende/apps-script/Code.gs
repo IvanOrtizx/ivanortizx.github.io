@@ -311,7 +311,7 @@ function confirmHtml_(first) {
   // cifras
   '<tr><td style="padding:18px 28px 0 28px;' + F + '">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
-    '<td width="50%" style="padding:12px 14px;background:#120f2b;border-radius:12px;' + F + '"><div style="font-size:24px;font-weight:900;color:#ff6b1f;">2.147.848</div><div style="font-size:13px;color:#c9c5e0;">vistas del capítulo 1</div></td>' +
+    '<td width="50%" style="padding:12px 14px;background:#120f2b;border-radius:12px;' + F + '"><div style="font-size:24px;font-weight:900;color:#ff6b1f;">+2,2 millones</div><div style="font-size:13px;color:#c9c5e0;">vistas del capítulo 1</div></td>' +
     '<td width="8"></td>' +
     '<td width="50%" style="padding:12px 14px;background:#120f2b;border-radius:12px;' + F + '"><div style="font-size:24px;font-weight:900;color:#ffffff;">93%</div><div style="font-size:13px;color:#c9c5e0;">de gente que no me seguía</div></td>' +
     '</tr></table></td></tr>' +
