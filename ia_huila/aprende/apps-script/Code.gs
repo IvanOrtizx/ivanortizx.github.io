@@ -33,7 +33,9 @@ const SETTINGS = {
   COURSE_URL: 'https://camott.com/ia_huila/curso-completo/',
   ACCESS_SHEET: 'Accesos',
   // Clave para abrir el curso completo. NO la subas a GitHub: pégala solo aquí, en Apps Script.
-  COURSE_KEY: ''
+  COURSE_KEY: '',
+  // Contraseña del panel camott.com/ia_huila/panel/. NO la subas a GitHub.
+  ADMIN_KEY: ''
 };
 
 const A_HEADERS = ['Fecha', 'Nombre', 'WhatsApp', 'Código', 'Activo', 'Enviar acceso', 'Último ingreso', 'Ingresos', 'Notas'];
@@ -52,6 +54,7 @@ function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'access') return access_(p);
   if (p.action === 'visit') return visit_(p);
+  if (p.action === 'stats') return stats_(p);
   const lock = LockService.getScriptLock();
   try {
     if (p.company) return json_({ ok: true });                         // trampa para bots
@@ -335,3 +338,31 @@ function confirmHtml_(first) {
 function now_() { return Utilities.formatDate(new Date(), SETTINGS.TIMEZONE, 'yyyy-MM-dd HH:mm'); }
 function clean_(v, max) { return String(v || '').replace(/[<>]/g, '').replace(/^[=+\-@]+/, '').trim().slice(0, max); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+
+/* ------------------------------------------------------------------ */
+/*  Panel privado (camott.com/ia_huila/panel/)                         */
+/* ------------------------------------------------------------------ */
+function stats_(p) {
+  if (!SETTINGS.ADMIN_KEY || String(p.key || '') !== SETTINGS.ADMIN_KEY) {
+    Utilities.sleep(800);
+    return json_({ ok: false, error: 'key' });
+  }
+  const ss = SpreadsheetApp.getActive();
+  const f = v => v instanceof Date ? Utilities.formatDate(v, SETTINGS.TIMEZONE, 'yyyy-MM-dd HH:mm') : String(v || '');
+  const read = (name, cols, max) => {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return [];
+    const n = sh.getLastRow() - 1, start = Math.max(2, sh.getLastRow() - max + 1);
+    return sh.getRange(start, 1, Math.min(n, max), sh.getLastColumn()).getValues()
+      .map(r => cols.map(c => f(r[c])));
+  };
+  // Visitas: Fecha, Página, Origen, Dispositivo, Visitante, Viene de
+  const visits = read('Visitas', [0, 2, 3, 5, 6, 4], 20000);
+  // Lista: Fecha, Estado, Nombre, WhatsApp, Para qué, País, UTM source, Correo
+  const leads = read(SETTINGS.SHEET_NAME, [0, 1, 2, 3, 6, 7, 11, 5], 5000);
+  // Accesos: Fecha, Nombre, WhatsApp, Activo, Último ingreso, Ingresos
+  const access = read(SETTINGS.ACCESS_SHEET, [0, 1, 2, 4, 6, 7], 2000);
+  return json_({ ok: true, now: f(new Date()), visits: visits, leads: leads, access: access,
+    sheet: ss.getUrl() });
+}
