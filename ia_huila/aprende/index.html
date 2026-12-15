@@ -128,7 +128,7 @@ input[type=text],input[type=tel],input[type=email],select{width:100%;min-height:
 {
 // URL de la aplicación web de Google Apps Script (termina en /exec). Ver apps-script/Code.gs.
 // Mientras esté vacía, el formulario abre WhatsApp con los datos ya escritos.
-const API = '';
+const API = 'https://script.google.com/macros/s/AKfycbxnlJEuQS0U9623ercY4jQIuc783Fwt6GZqWaiQi7i16vuzi-CHodMzkV8kKBAsmTpo/exec';
 const $ = id => document.getElementById(id);
 const v = $('v'), snd = $('snd');
 snd.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } snd.textContent = v.muted ? 'Activar sonido' : 'Silenciar'; });
