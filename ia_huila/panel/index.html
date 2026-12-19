@@ -75,7 +75,7 @@ td.m{color:var(--soft)}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--soft)}
 .tag.or{background:rgba(255,107,31,.18);color:#ffa66f}
 .tag.ok{background:rgba(52,211,153,.15);color:#6ee7b7}
-.sendbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}.tg{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);cursor:pointer}.tg b{color:var(--or)}.send{background:var(--or);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}.send.done{background:rgba(52,211,153,.15);color:#6ee7b7}
+.sendbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}.tg{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);cursor:pointer}.tg b{color:var(--or)}.send{background:var(--or);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}.acts{display:flex;gap:6px;justify-content:flex-end}.alt{background:rgba(255,255,255,.07);color:var(--soft);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.alt:hover{color:#fff}.send.done{background:rgba(52,211,153,.15);color:#6ee7b7}
 .wa{background:#25d366;color:#0b2a17;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
 .scroll{max-height:430px;overflow:auto;margin:0 -8px}
 .empty{color:var(--mute);font-size:13px;padding:18px 0;text-align:center}
@@ -219,7 +219,7 @@ function srcOf(s, ref) {
 }
 function prep(j) {
   const v = j.visits.filter(r => r[0]).map(r => ({ t: r[0].slice(0, 16), d: r[0].slice(0, 10), h: +r[0].slice(11, 13) || 0, pg: pageOf(r[1]), src: srcOf(r[2], r[5]), dev: r[3] || 'otro', vid: r[4] || r[0] }));
-  const l = j.leads.filter(r => r[2]).map(r => ({ t: r[0].slice(0, 16), d: r[0].slice(0, 10), st: r[1], name: r[2], wa: String(r[3]).replace(/\D/g, ''), goal: r[4], country: r[5], src: srcOf(r[6]) }))
+  const l = j.leads.filter(r => r[2]).map(r => ({ t: r[0].slice(0, 16), d: r[0].slice(0, 10), st: r[1], name: r[2], wa: String(r[3]).replace(/\D/g, ''), goal: r[4], country: r[5], src: srcOf(r[6]), em: String(r[7] || '').trim() }))
     .sort((a, b) => a.t < b.t ? 1 : -1);
   const a = j.access.filter(r => r[1]).map(r => ({ t: r[0], name: r[1], active: r[3] === true || r[3] === 'true' || r[3] === 'TRUE', last: r[4], n: +r[5] || 0 }));
   if (j.sheet) $('sh').href = j.sheet;
@@ -299,7 +299,7 @@ function render() {
   const lst = onlyNew ? D.l.filter(x => x.st === 'Nuevo' || !x.st) : l;
   $('nnew').textContent = '(' + D.l.filter(x => x.st === 'Nuevo' || !x.st).length + ')';
   $('lc').textContent = onlyNew ? lst.length + ' por enviar' : l.length + ' en el periodo · ' + D.l.length + ' en total';
-  $('lt').innerHTML = lst.length ? lst.map((x, i) => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td>${x.wa ? `<button class="send ${x.st === 'Nuevo' || !x.st ? '' : 'done'}" data-i="${D.l.indexOf(x)}">${x.st === 'Nuevo' || !x.st ? 'Enviar formación' : 'Reenviar'}</button>` : ''}</td></tr>`).join('')
+  $('lt').innerHTML = lst.length ? lst.map((x, i) => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td><div class="acts">${x.wa ? `<button class="send ${x.st === 'Nuevo' || !x.st ? '' : 'done'}" data-i="${D.l.indexOf(x)}">${x.st === 'Nuevo' || !x.st ? 'Enviar formación' : 'Reenviar'}</button>` : ''}${x.em ? `<button class="alt" data-m="${D.l.indexOf(x)}">Correo</button>` : ''}<button class="alt" data-c="${D.l.indexOf(x)}">Copiar</button></div></td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">' + (onlyNew ? 'Ya le enviaste la formación a todos' : 'Nadie se ha anotado en este periodo') + '</td></tr>';
   $('ac').textContent = D.a.filter(x => x.active).length + ' activos';
   $('at').innerHTML = D.a.length ? D.a.map(x => `<tr><td><b>${esc(x.name)}</b>${x.active ? '' : ' <span class="tag">inactivo</span>'}</td><td>${nf(x.n)}</td><td class="m">${esc(x.last ? fmtD(x.last) : 'aún no entra')}</td></tr>`).join('')
@@ -382,6 +382,9 @@ function chips(id, set) { $(id).addEventListener('click', e => { const b = e.tar
 chips('per', v => per = v); chips('pg', v => pg = v);
 $('onlyNew').addEventListener('change', render);
 $('lt').addEventListener('click', e => {
+  const m = e.target.closest('[data-m]'), c = e.target.closest('[data-c]');
+  if (m) { const x = D.l[+m.dataset.m]; location.href = 'mailto:' + x.em + '?subject=' + encodeURIComponent('Series con IA: tu formación ya está lista') + '&body=' + encodeURIComponent(msgFor(x).replace('?utm_source=whatsapp', '?utm_source=correo')); markSent(x, m.parentNode.querySelector('.send') || m); return; }
+  if (c) { const x = D.l[+c.dataset.c]; navigator.clipboard.writeText(msgFor(x).replace('?utm_source=whatsapp', '?utm_source=directo')).then(() => { c.textContent = 'Copiado'; setTimeout(() => c.textContent = 'Copiar', 1500); }); return; }
   const b = e.target.closest('.send'); if (!b) return;
   const x = D.l[+b.dataset.i]; if (!x) return;
   window.open('https://wa.me/' + x.wa + '?text=' + encodeURIComponent(msgFor(x)), '_blank', 'noopener');
