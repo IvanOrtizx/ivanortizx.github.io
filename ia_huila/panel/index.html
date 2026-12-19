@@ -172,6 +172,11 @@ td.m{color:var(--soft)}
       <div class="scroll"><table><thead><tr><th>Nombre</th><th>Ingresos</th><th>Último</th></tr></thead><tbody id="at"></tbody></table></div>
     </div>
   </div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Dudas de los compradores <span id="dc"></span></h3>
+    <div class="scroll"><table><thead><tr><th>Fecha</th><th>Nombre</th><th>Duda</th><th>Estado</th><th></th></tr></thead><tbody id="dt"></tbody></table></div>
+  </div>
 </div>
 
 <script>
@@ -213,7 +218,8 @@ function prep(j) {
     .sort((a, b) => a.t < b.t ? 1 : -1);
   const a = j.access.filter(r => r[1]).map(r => ({ t: r[0], name: r[1], active: r[3] === true || r[3] === 'true' || r[3] === 'TRUE', last: r[4], n: +r[5] || 0 }));
   if (j.sheet) $('sh').href = j.sheet;
-  return { v, l, a, now: j.now || '' };
+  const dq = (j.doubts || []).filter(r => r[1] || r[3]).map(r => ({ t: r[0], name: r[1], wa: String(r[2]).replace(/\D/g, ''), text: r[3], st: r[4] || 'Pendiente', link: r[5], file: r[6] })).sort((a, b) => a.t < b.t ? 1 : -1);
+  return { v, l, a, dq, now: j.now || '' };
 }
 function dayAdd(d, n) { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
 function range() {
@@ -291,6 +297,10 @@ function render() {
   $('at').innerHTML = D.a.length ? D.a.map(x => `<tr><td><b>${esc(x.name)}</b>${x.active ? '' : ' <span class="tag">inactivo</span>'}</td><td>${nf(x.n)}</td><td class="m">${esc(x.last ? fmtD(x.last) : 'aún no entra')}</td></tr>`).join('')
     : '<tr><td colspan="3" class="empty">Todavía no hay compradores</td></tr>';
 
+  const pend = D.dq.filter(x => x.st !== 'Respondida').length;
+  $('dc').textContent = pend + ' pendientes · ' + D.dq.length + ' en total';
+  $('dt').innerHTML = D.dq.length ? D.dq.map(x => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b></td><td style="max-width:420px">${esc(x.text)}${x.link ? `<br><a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--acc)">Ver enlace</a>` : ''}${x.file ? ` <a href="${esc(x.file)}" target="_blank" rel="noopener" style="color:var(--acc)">Ver archivo</a>` : ''}</td><td><span class="tag ${x.st === 'Respondida' ? 'ok' : 'or'}">${esc(x.st)}</span></td><td>${x.wa ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${x.wa}">WhatsApp</a>` : ''}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">Todavía no hay dudas</td></tr>';
   $('upd').textContent = 'Actualizado ' + (D.now ? D.now.slice(11, 16) : '');
 }
 function fmtD(t) { t = String(t); const m = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; return t.length >= 10 ? `${+t.slice(8, 10)} ${m[+t.slice(5, 7) - 1]} ${t.slice(11, 16)}` : t; }

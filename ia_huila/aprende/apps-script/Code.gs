@@ -55,6 +55,7 @@ function doPost(e) {
   if (p.action === 'access') return access_(p);
   if (p.action === 'visit') return visit_(p);
   if (p.action === 'stats') return stats_(p);
+  if (p.action === 'doubt') return doubt_(p);
   const lock = LockService.getScriptLock();
   try {
     if (p.company) return json_({ ok: true });                         // trampa para bots
@@ -363,6 +364,73 @@ function stats_(p) {
   const leads = read(SETTINGS.SHEET_NAME, [0, 1, 2, 3, 6, 7, 11, 5], 5000);
   // Accesos: Fecha, Nombre, WhatsApp, Activo, Último ingreso, Ingresos
   const access = read(SETTINGS.ACCESS_SHEET, [0, 1, 2, 4, 6, 7], 2000);
-  return json_({ ok: true, now: f(new Date()), visits: visits, leads: leads, access: access,
+  // Dudas: Fecha, Nombre, WhatsApp, Duda, Estado, Enlace, Archivo
+  const doubts = read('Dudas', [0, 1, 2, 3, 6, 4, 5], 1000);
+  return json_({ ok: true, now: f(new Date()), visits: visits, leads: leads, access: access, doubts: doubts,
     sheet: ss.getUrl() });
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  Caja de dudas del curso completo                                  */
+/* ------------------------------------------------------------------ */
+const D_HEADERS = ['Fecha', 'Nombre', 'WhatsApp', 'Duda', 'Enlace', 'Archivo', 'Estado', 'Responder'];
+
+function doubt_(p) {
+  const digits = String(p.phone || '').replace(/\D/g, '');
+  const code = String(p.code || '').trim().toUpperCase();
+  if (digits.length < 8 || code.length < 4) return json_({ ok: false, error: 'denied' });
+  const sh = accessSheet_(); const last = sh.getLastRow();
+  if (last < 2) return json_({ ok: false, error: 'denied' });
+  const rows = sh.getRange(2, 1, last - 1, A_HEADERS.length).getValues();
+  let who = null;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (String(r[AC('WhatsApp') - 1]).replace(/\D/g, '') === digits && String(r[AC('Código') - 1]).toUpperCase() === code) {
+      if (r[AC('Activo') - 1] !== true) return json_({ ok: false, error: 'inactive' });
+      who = r; break;
+    }
+  }
+  if (!who) return json_({ ok: false, error: 'denied' });
+  const text = String(p.text || '').trim().slice(0, 5000);
+  if (text.length < 3) return json_({ ok: false, error: 'data' });
+  const name = String(p.name || '').trim().slice(0, 80) || String(who[AC('Nombre') - 1]);
+  const link = String(p.link || '').trim().slice(0, 500);
+  let fileUrl = '';
+  if (p.fileData) {
+    const bytes = Utilities.base64Decode(String(p.fileData));
+    if (bytes.length > 10 * 1024 * 1024) return json_({ ok: false, error: 'size' });
+    const fname = name + ' - ' + String(p.fileName || 'archivo').slice(0, 120);
+    const f = doubtsFolder_().createFile(Utilities.newBlob(bytes, String(p.fileType || 'application/octet-stream'), fname));
+    fileUrl = f.getUrl();
+  }
+  const ds = doubtSheet_();
+  ds.appendRow([now_(), name, '+' + digits, text, link, fileUrl, 'Pendiente', '']);
+  ds.getRange(ds.getLastRow(), 8).setFormula('=HYPERLINK("https://wa.me/' + digits + '","Responder")');
+  if (SETTINGS.NOTIFY_EMAIL) {
+    MailApp.sendEmail(SETTINGS.NOTIFY_EMAIL, 'Nueva duda en Series con IA: ' + name,
+      name + ' (+' + digits + ') escribió:\n\n' + text +
+      (link ? '\n\nEnlace: ' + link : '') + (fileUrl ? '\n\nArchivo: ' + fileUrl : '') +
+      '\n\nResponder por WhatsApp: https://wa.me/' + digits);
+  }
+  return json_({ ok: true });
+}
+
+function doubtSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Dudas');
+  if (!sh) sh = ss.insertSheet('Dudas');
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, D_HEADERS.length).setValues([D_HEADERS]).setFontWeight('bold')
+      .setBackground('#120f2b').setFontColor('#ffffff');
+    sh.setFrozenRows(1); sh.setColumnWidth(4, 420);
+    sh.getRange('G2:G').setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(['Pendiente', 'Respondida'], true).build());
+  }
+  return sh;
+}
+
+function doubtsFolder_() {
+  const it = DriveApp.getFoldersByName('Dudas Series con IA');
+  return it.hasNext() ? it.next() : DriveApp.createFolder('Dudas Series con IA');
 }
