@@ -168,6 +168,7 @@ td.m{color:var(--soft)}
       <h3>Inscritos <span id="lc"></span></h3>
       <div class="sendbar">
         <label class="tg"><input type="checkbox" id="onlyNew"> Solo los que faltan por enviar <b id="nnew"></b></label>
+        <button class="btn" id="mailAll" type="button">Correo a todos <span id="nmail"></span></button>
         <a class="btn" href="../img/formacion-lista.png" download="Formacion lista.png" target="_blank" rel="noopener">Descargar imagen</a>
       </div>
       <div class="scroll"><table><thead><tr><th>Fecha</th><th>Nombre</th><th class="hide-m">País</th><th class="hide-m">Para qué</th><th>Origen</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
@@ -298,6 +299,7 @@ function render() {
   const onlyNew = $('onlyNew').checked;
   const lst = onlyNew ? D.l.filter(x => x.st === 'Nuevo' || !x.st) : l;
   $('nnew').textContent = '(' + D.l.filter(x => x.st === 'Nuevo' || !x.st).length + ')';
+  $('nmail').textContent = '(' + new Set(D.l.map(x => x.em).filter(e => /@/.test(e))).size + ')';
   $('lc').textContent = onlyNew ? lst.length + ' por enviar' : l.length + ' en el periodo · ' + D.l.length + ' en total';
   $('lt').innerHTML = lst.length ? lst.map((x, i) => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td><div class="acts">${x.wa ? `<button class="send ${x.st === 'Nuevo' || !x.st ? '' : 'done'}" data-i="${D.l.indexOf(x)}">${x.st === 'Nuevo' || !x.st ? 'Enviar formación' : 'Reenviar'}</button>` : ''}${x.em ? `<button class="alt" data-m="${D.l.indexOf(x)}">Correo</button>` : ''}<button class="alt" data-c="${D.l.indexOf(x)}">Copiar</button></div></td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">' + (onlyNew ? 'Ya le enviaste la formación a todos' : 'Nadie se ha anotado en este periodo') + '</td></tr>';
@@ -329,6 +331,25 @@ Si quieres ir más a fondo, la formación completa incluye los pasos de imagen, 
 Está en precio de lanzamiento de ${price} hasta el martes 22 de diciembre. Después valdrá ${after}. ${pay}
 
 Cualquier duda me escribes por aquí.`;
+}
+function mailAllBody() {
+  return `Hola,
+
+Te pido una disculpa: la formación debía llegarte ayer, pero tuve algunos inconvenientes técnicos. Ya está lista.
+
+Aquí la tienes, totalmente gratis:
+https://camott.com/ia_huila/curso/?utm_source=correo
+
+Vas a encontrar el inicio de la formación (cómo nace la idea y cómo armar los prompts) y un prompt base de imagen y uno de video para que empieces tu propio video.
+
+Si quieres ir más a fondo, la formación completa incluye los pasos de imagen, video, voces y edición, la clase en video donde hago el capítulo 2 de El Pesebre de principio a fin, los PDF con todos los prompts de los capítulos 1 y 2, y una semana de respuestas a tus dudas.
+
+Está en precio de lanzamiento hasta el martes 22 de diciembre: $49.900 en Colombia o US$15 desde otro país. Después valdrá $89.900 (US$25). En Colombia puedes pagar por Nequi, Bancolombia o Bre-B, y desde otro país por Western Union o Remitly. Los datos están al final de la parte gratis.
+
+Cualquier duda me escribes al WhatsApp +57 321 397 3458.
+
+Camilo Ortiz
+@ia_Huila`;
 }
 async function markSent(x, btn) {
   x.st = 'Formación enviada'; btn.classList.add('done'); btn.textContent = 'Enviada';
@@ -381,6 +402,11 @@ function niceMax(m) { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m /
 function chips(id, set) { $(id).addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $(id).querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); set(b.dataset.v); render(); }); }
 chips('per', v => per = v); chips('pg', v => pg = v);
 $('onlyNew').addEventListener('change', render);
+$('mailAll').addEventListener('click', () => {
+  const ems = [...new Set(D.l.map(x => x.em).filter(e => /@/.test(e)))];
+  if (!ems.length) { alert('Nadie ha dejado su correo todavía.'); return; }
+  location.href = 'mailto:ivancamiloortizmotta@gmail.com?bcc=' + ems.join(',') + '&subject=' + encodeURIComponent('Series con IA: tu formación ya está lista') + '&body=' + encodeURIComponent(mailAllBody());
+});
 $('lt').addEventListener('click', e => {
   const m = e.target.closest('[data-m]'), c = e.target.closest('[data-c]');
   if (m) { const x = D.l[+m.dataset.m]; location.href = 'mailto:' + x.em + '?subject=' + encodeURIComponent('Series con IA: tu formación ya está lista') + '&body=' + encodeURIComponent(msgFor(x).replace('?utm_source=whatsapp', '?utm_source=correo')); markSent(x, m.parentNode.querySelector('.send') || m); return; }
