@@ -56,6 +56,7 @@ function doPost(e) {
   if (p.action === 'visit') return visit_(p);
   if (p.action === 'stats') return stats_(p);
   if (p.action === 'doubt') return doubt_(p);
+  if (p.action === 'mark') return mark_(p);
   const lock = LockService.getScriptLock();
   try {
     if (p.company) return json_({ ok: true });                         // trampa para bots
@@ -433,4 +434,21 @@ function doubtSheet_() {
 function doubtsFolder_() {
   const it = DriveApp.getFoldersByName('Dudas Series con IA');
   return it.hasNext() ? it.next() : DriveApp.createFolder('Dudas Series con IA');
+}
+
+
+/* Marca a un inscrito desde el panel (por ejemplo, "Formación enviada") */
+function mark_(p) {
+  if (!SETTINGS.ADMIN_KEY || String(p.key || '') !== SETTINGS.ADMIN_KEY) return json_({ ok: false, error: 'key' });
+  const digits = String(p.phone || '').replace(/\D/g, '');
+  const status = String(p.status || 'Formación enviada');
+  if (STATUSES.indexOf(status) < 0 || digits.length < 7) return json_({ ok: false, error: 'data' });
+  const sh = SpreadsheetApp.getActive().getSheetByName(SETTINGS.SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return json_({ ok: false, error: 'none' });
+  const vals = sh.getRange(2, COL('WhatsApp'), sh.getLastRow() - 1, 1).getValues();
+  let n = 0;
+  for (let i = 0; i < vals.length; i++) {
+    if (String(vals[i][0]).replace(/\D/g, '') === digits) { sh.getRange(i + 2, COL('Estado')).setValue(status); n++; }
+  }
+  return json_({ ok: n > 0, updated: n });
 }

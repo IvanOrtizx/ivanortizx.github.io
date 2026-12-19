@@ -75,6 +75,7 @@ td.m{color:var(--soft)}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--soft)}
 .tag.or{background:rgba(255,107,31,.18);color:#ffa66f}
 .tag.ok{background:rgba(52,211,153,.15);color:#6ee7b7}
+.sendbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}.tg{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);cursor:pointer}.tg b{color:var(--or)}.send{background:var(--or);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}.send.done{background:rgba(52,211,153,.15);color:#6ee7b7}
 .wa{background:#25d366;color:#0b2a17;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
 .scroll{max-height:430px;overflow:auto;margin:0 -8px}
 .empty{color:var(--mute);font-size:13px;padding:18px 0;text-align:center}
@@ -165,6 +166,10 @@ td.m{color:var(--soft)}
   <div class="grid c21">
     <div class="card">
       <h3>Inscritos <span id="lc"></span></h3>
+      <div class="sendbar">
+        <label class="tg"><input type="checkbox" id="onlyNew"> Solo los que faltan por enviar <b id="nnew"></b></label>
+        <a class="btn" href="../img/formacion-lista.png" download="Formacion lista.png" target="_blank" rel="noopener">Descargar imagen</a>
+      </div>
       <div class="scroll"><table><thead><tr><th>Fecha</th><th>Nombre</th><th class="hide-m">País</th><th class="hide-m">Para qué</th><th>Origen</th><th></th></tr></thead><tbody id="lt"></tbody></table></div>
     </div>
     <div class="card">
@@ -290,9 +295,12 @@ function render() {
   const hm = Math.max(1, ...hs);
   $('hrs').innerHTML = hs.map((n, i) => `<div style="height:${n * 100 / hm}%" title="${i}:00 · ${n} visitas"></div>`).join('');
 
-  $('lc').textContent = l.length + ' en el periodo · ' + D.l.length + ' en total';
-  $('lt').innerHTML = l.length ? l.map(x => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td>${x.wa ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${x.wa}">WhatsApp</a>` : ''}</td></tr>`).join('')
-    : '<tr><td colspan="6" class="empty">Nadie se ha anotado en este periodo</td></tr>';
+  const onlyNew = $('onlyNew').checked;
+  const lst = onlyNew ? D.l.filter(x => x.st === 'Nuevo' || !x.st) : l;
+  $('nnew').textContent = '(' + D.l.filter(x => x.st === 'Nuevo' || !x.st).length + ')';
+  $('lc').textContent = onlyNew ? lst.length + ' por enviar' : l.length + ' en el periodo · ' + D.l.length + ' en total';
+  $('lt').innerHTML = lst.length ? lst.map((x, i) => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td>${x.wa ? `<button class="send ${x.st === 'Nuevo' || !x.st ? '' : 'done'}" data-i="${D.l.indexOf(x)}">${x.st === 'Nuevo' || !x.st ? 'Enviar formación' : 'Reenviar'}</button>` : ''}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">' + (onlyNew ? 'Ya le enviaste la formación a todos' : 'Nadie se ha anotado en este periodo') + '</td></tr>';
   $('ac').textContent = D.a.filter(x => x.active).length + ' activos';
   $('at').innerHTML = D.a.length ? D.a.map(x => `<tr><td><b>${esc(x.name)}</b>${x.active ? '' : ' <span class="tag">inactivo</span>'}</td><td>${nf(x.n)}</td><td class="m">${esc(x.last ? fmtD(x.last) : 'aún no entra')}</td></tr>`).join('')
     : '<tr><td colspan="3" class="empty">Todavía no hay compradores</td></tr>';
@@ -302,6 +310,30 @@ function render() {
   $('dt').innerHTML = D.dq.length ? D.dq.map(x => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b></td><td style="max-width:420px">${esc(x.text)}${x.link ? `<br><a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--acc)">Ver enlace</a>` : ''}${x.file ? ` <a href="${esc(x.file)}" target="_blank" rel="noopener" style="color:var(--acc)">Ver archivo</a>` : ''}</td><td><span class="tag ${x.st === 'Respondida' ? 'ok' : 'or'}">${esc(x.st)}</span></td><td>${x.wa ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${x.wa}">WhatsApp</a>` : ''}</td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">Todavía no hay dudas</td></tr>';
   $('upd').textContent = 'Actualizado ' + (D.now ? D.now.slice(11, 16) : '');
+}
+function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
+function msgFor(x) {
+  const co = /colombia/i.test(x.country || '') || /^57/.test(x.wa);
+  const price = co ? '$49.900' : 'US$15', after = co ? '$89.900' : 'US$25';
+  const pay = co ? 'Los datos de pago (Nequi, Bancolombia y Bre-B) están al final de la parte gratis.'
+                 : 'Desde otro país puedes pagar por Western Union o Remitly. Los datos están al final de la parte gratis.';
+  return `Hola ${firstName(x.name)}, te pido una disculpa: la formación debía llegarte ayer, pero tuve algunos inconvenientes técnicos. Ya está lista.
+
+Aquí la tienes, totalmente gratis:
+camott.com/ia_huila/curso/?utm_source=whatsapp
+
+Vas a encontrar el inicio de la formación (cómo nace la idea y cómo armar los prompts) y un prompt base de imagen y uno de video para que empieces tu propio video.
+
+Si quieres ir más a fondo, la formación completa incluye los pasos de imagen, video, voces y edición, la clase en video donde hago el capítulo 2 de El Pesebre de principio a fin, los PDF con todos los prompts de los capítulos 1 y 2, y una semana de respuestas a tus dudas.
+
+Está en precio de lanzamiento de ${price} hasta el martes 22 de diciembre. Después valdrá ${after}. ${pay}
+
+Cualquier duda me escribes por aquí.`;
+}
+async function markSent(x, btn) {
+  x.st = 'Formación enviada'; btn.classList.add('done'); btn.textContent = 'Enviada';
+  try { const f = new FormData(); f.append('action', 'mark'); f.append('key', ls.get('iah-admin')); f.append('phone', x.wa); f.append('status', 'Formación enviada'); fetch(API, { method: 'POST', body: f }); } catch (e) {}
+  $('nnew').textContent = '(' + D.l.filter(y => y.st === 'Nuevo' || !y.st).length + ')';
 }
 function fmtD(t) { t = String(t); const m = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; return t.length >= 10 ? `${+t.slice(8, 10)} ${m[+t.slice(5, 7) - 1]} ${t.slice(11, 16)}` : t; }
 
@@ -348,6 +380,13 @@ function niceMax(m) { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m /
 /* ---------- controles ---------- */
 function chips(id, set) { $(id).addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $(id).querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); set(b.dataset.v); render(); }); }
 chips('per', v => per = v); chips('pg', v => pg = v);
+$('onlyNew').addEventListener('change', render);
+$('lt').addEventListener('click', e => {
+  const b = e.target.closest('.send'); if (!b) return;
+  const x = D.l[+b.dataset.i]; if (!x) return;
+  window.open('https://wa.me/' + x.wa + '?text=' + encodeURIComponent(msgFor(x)), '_blank', 'noopener');
+  markSent(x, b);
+});
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
 
 function showApp() { $('login').hidden = true; $('app').hidden = false; render(); clearInterval(timer); timer = setInterval(() => load(ls.get('iah-admin'), true), 60000); }
