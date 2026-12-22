@@ -75,7 +75,7 @@ td.m{color:var(--soft)}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--soft)}
 .tag.or{background:rgba(255,107,31,.18);color:#ffa66f}
 .tag.ok{background:rgba(52,211,153,.15);color:#6ee7b7}
-.sendbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}.tg{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);cursor:pointer}.tg b{color:var(--or)}.send{background:var(--or);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}.acts{display:flex;gap:6px;justify-content:flex-end}.alt{background:rgba(255,255,255,.07);color:var(--soft);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.alt:hover{color:#fff}.send.done{background:rgba(52,211,153,.15);color:#6ee7b7}
+.sendbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px}.tg{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);cursor:pointer}.tg b{color:var(--or)}.send{background:var(--or);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}.acts{display:flex;gap:6px;justify-content:flex-end}.alt{background:rgba(255,255,255,.07);color:var(--soft);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.alt:hover{color:#fff}.rem{border-color:rgba(252,196,60,.6);color:#fcc43c}.rem.ok{color:#6ee7b7;border-color:rgba(52,211,153,.4)}.send.done{background:rgba(52,211,153,.15);color:#6ee7b7}
 .wa{background:#25d366;color:#0b2a17;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
 .scroll{max-height:430px;overflow:auto;margin:0 -8px}
 .empty{color:var(--mute);font-size:13px;padding:18px 0;text-align:center}
@@ -168,6 +168,7 @@ td.m{color:var(--soft)}
       <h3>Inscritos <span id="lc"></span></h3>
       <div class="sendbar">
         <label class="tg"><input type="checkbox" id="onlyNew"> Solo los que faltan por enviar <b id="nnew"></b></label>
+        <label class="tg"><input type="checkbox" id="onlyRem"> Solo los que no han comprado <b id="nrem"></b></label>
         <button class="btn" id="mailAll" type="button">Correo a todos <span id="nmail"></span></button>
         <a class="btn" href="../img/formacion-lista.png" download="Formacion lista.png" target="_blank" rel="noopener">Descargar imagen</a>
       </div>
@@ -296,12 +297,14 @@ function render() {
   const hm = Math.max(1, ...hs);
   $('hrs').innerHTML = hs.map((n, i) => `<div style="height:${n * 100 / hm}%" title="${i}:00 · ${n} visitas"></div>`).join('');
 
-  const onlyNew = $('onlyNew').checked;
-  const lst = onlyNew ? D.l.filter(x => x.st === 'Nuevo' || !x.st) : l;
+  const onlyNew = $('onlyNew').checked, onlyRem = $('onlyRem').checked, rd = remDone();
+  let lst = onlyNew ? D.l.filter(x => x.st === 'Nuevo' || !x.st) : l;
+  if (onlyRem) lst = D.l.filter(x => notBought(x) && x.wa && rd.indexOf(x.wa) < 0);
+  $('nrem').textContent = '(' + D.l.filter(x => notBought(x) && x.wa && rd.indexOf(x.wa) < 0).length + ')';
   $('nnew').textContent = '(' + D.l.filter(x => x.st === 'Nuevo' || !x.st).length + ')';
   $('nmail').textContent = '(' + new Set(D.l.map(x => x.em).filter(e => /@/.test(e))).size + ')';
-  $('lc').textContent = onlyNew ? lst.length + ' por enviar' : l.length + ' en el periodo · ' + D.l.length + ' en total';
-  $('lt').innerHTML = lst.length ? lst.map((x, i) => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td><div class="acts">${x.wa ? `<button class="send ${x.st === 'Nuevo' || !x.st ? '' : 'done'}" data-i="${D.l.indexOf(x)}">${x.st === 'Nuevo' || !x.st ? 'Enviar formación' : 'Reenviar'}</button>` : ''}${x.em ? `<button class="alt" data-m="${D.l.indexOf(x)}">Correo</button>` : ''}<button class="alt" data-c="${D.l.indexOf(x)}">Copiar</button></div></td></tr>`).join('')
+  $('lc').textContent = onlyRem ? lst.length + ' por recordar' : onlyNew ? lst.length + ' por enviar' : l.length + ' en el periodo · ' + D.l.length + ' en total';
+  $('lt').innerHTML = lst.length ? lst.map((x, i) => `<tr><td class="m">${esc(fmtD(x.t))}</td><td><b>${esc(x.name)}</b><br><span class="tag ${x.st === 'Nuevo' ? 'or' : /Compr/.test(x.st) ? 'ok' : ''}">${esc(x.st || 'Nuevo')}</span></td><td class="m hide-m">${esc(x.country)}</td><td class="m hide-m">${esc(x.goal)}</td><td><span class="tag">${esc(x.src)}</span></td><td><div class="acts">${x.wa ? `<button class="send ${x.st === 'Nuevo' || !x.st ? '' : 'done'}" data-i="${D.l.indexOf(x)}">${x.st === 'Nuevo' || !x.st ? 'Enviar formación' : 'Reenviar'}</button>` : ''}${x.em ? `<button class="alt" data-m="${D.l.indexOf(x)}">Correo</button>` : ''}${x.wa && notBought(x) ? `<button class="alt rem${rd.indexOf(x.wa) > -1 ? ' ok' : ''}" data-r="${D.l.indexOf(x)}">${rd.indexOf(x.wa) > -1 ? 'Recordado' : 'Recordatorio'}</button>` : ''}<button class="alt" data-c="${D.l.indexOf(x)}">Copiar</button></div></td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">' + (onlyNew ? 'Ya le enviaste la formación a todos' : 'Nadie se ha anotado en este periodo') + '</td></tr>';
   $('ac').textContent = D.a.filter(x => x.active).length + ' activos';
   $('at').innerHTML = D.a.length ? D.a.map(x => `<tr><td><b>${esc(x.name)}</b>${x.active ? '' : ' <span class="tag">inactivo</span>'}</td><td>${nf(x.n)}</td><td class="m">${esc(x.last ? fmtD(x.last) : 'aún no entra')}</td></tr>`).join('')
@@ -351,6 +354,24 @@ Cualquier duda me escribes al WhatsApp +57 321 397 3458.
 Camilo Ortiz
 @ia_Huila`;
 }
+function msgRem(x) {
+  const co = /colombia/i.test(x.country || '') || /^57/.test(x.wa);
+  const price = co ? '$49.900' : 'US$15', after = co ? '$89.900' : 'US$25';
+  const pay = co ? 'Puedes pagar por Nequi, Bancolombia o Bre-B.' : 'Desde otro país puedes pagar por Western Union o Remitly.';
+  return `Hola ${firstName(x.name)}, ¿cómo vas con la formación gratis de Series con IA?
+
+Te recuerdo que hoy martes 22 de diciembre es el último día del precio de lanzamiento: la formación completa está en ${price} hasta esta medianoche, y desde mañana vale ${after}.
+
+Incluye los pasos de imagen, video, voces y edición, la clase en video donde hago el capítulo 2 de El Pesebre de principio a fin, los PDF con todos los prompts de los capítulos 1 y 2, y una semana de respuestas a tus dudas.
+
+${pay} Los datos están al final de la parte gratis:
+camott.com/ia_huila/curso/?utm_source=recordatorio
+
+Si tienes alguna duda, me escribes por aquí.`;
+}
+const remKey = 'iah-rem-22dic';
+function remDone() { try { return JSON.parse(localStorage.getItem(remKey) || '[]'); } catch (e) { return []; } }
+const notBought = x => !/Compró|No contactar/.test(x.st || '');
 async function markSent(x, btn) {
   x.st = 'Formación enviada'; btn.classList.add('done'); btn.textContent = 'Enviada';
   try { const f = new FormData(); f.append('action', 'mark'); f.append('key', ls.get('iah-admin')); f.append('phone', x.wa); f.append('status', 'Formación enviada'); fetch(API, { method: 'POST', body: f }); } catch (e) {}
@@ -402,12 +423,15 @@ function niceMax(m) { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m /
 function chips(id, set) { $(id).addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $(id).querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); set(b.dataset.v); render(); }); }
 chips('per', v => per = v); chips('pg', v => pg = v);
 $('onlyNew').addEventListener('change', render);
+$('onlyRem').addEventListener('change', () => { if ($('onlyRem').checked) $('onlyNew').checked = false; render(); });
 $('mailAll').addEventListener('click', () => {
   const ems = [...new Set(D.l.map(x => x.em).filter(e => /@/.test(e)))];
   if (!ems.length) { alert('Nadie ha dejado su correo todavía.'); return; }
   location.href = 'mailto:ivancamiloortizmotta@gmail.com?bcc=' + ems.join(',') + '&subject=' + encodeURIComponent('Series con IA: tu formación ya está lista') + '&body=' + encodeURIComponent(mailAllBody());
 });
 $('lt').addEventListener('click', e => {
+  const r = e.target.closest('[data-r]');
+  if (r) { const x = D.l[+r.dataset.r]; window.open('https://wa.me/' + x.wa + '?text=' + encodeURIComponent(msgRem(x)), '_blank', 'noopener'); const rd = remDone(); if (rd.indexOf(x.wa) < 0) { rd.push(x.wa); try { localStorage.setItem(remKey, JSON.stringify(rd)); } catch (e2) {} } r.textContent = 'Recordado'; r.classList.add('ok'); $('nrem').textContent = '(' + D.l.filter(y => notBought(y) && y.wa && rd.indexOf(y.wa) < 0).length + ')'; return; }
   const m = e.target.closest('[data-m]'), c = e.target.closest('[data-c]');
   if (m) { const x = D.l[+m.dataset.m]; location.href = 'mailto:' + x.em + '?subject=' + encodeURIComponent('Series con IA: tu formación ya está lista') + '&body=' + encodeURIComponent(msgFor(x).replace('?utm_source=whatsapp', '?utm_source=correo')); markSent(x, m.parentNode.querySelector('.send') || m); return; }
   if (c) { const x = D.l[+c.dataset.c]; navigator.clipboard.writeText(msgFor(x).replace('?utm_source=whatsapp', '?utm_source=directo')).then(() => { c.textContent = 'Copiado'; setTimeout(() => c.textContent = 'Copiar', 1500); }); return; }
