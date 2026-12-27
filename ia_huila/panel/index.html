@@ -331,7 +331,7 @@ Vas a encontrar el inicio de la formación (cómo nace la idea y cómo armar los
 
 Si quieres ir más a fondo, la formación completa incluye los pasos de imagen, video, voces y edición, la clase en video donde hago el capítulo 2 de El Pesebre de principio a fin, los PDF con todos los prompts de los capítulos 1 y 2, y una semana de respuestas a tus dudas.
 
-Está en precio de lanzamiento de ${price} hasta el martes 22 de diciembre. Después valdrá ${after}. ${pay}
+Está en precio de lanzamiento de ${price} hasta el martes 5 de enero. Después valdrá ${after}. ${pay}
 
 Cualquier duda me escribes por aquí.`;
 }
@@ -347,7 +347,7 @@ Vas a encontrar el inicio de la formación (cómo nace la idea y cómo armar los
 
 Si quieres ir más a fondo, la formación completa incluye los pasos de imagen, video, voces y edición, la clase en video donde hago el capítulo 2 de El Pesebre de principio a fin, los PDF con todos los prompts de los capítulos 1 y 2, y una semana de respuestas a tus dudas.
 
-Está en precio de lanzamiento hasta el martes 22 de diciembre: $49.900 en Colombia o US$15 desde otro país. Después valdrá $89.900 (US$25). En Colombia puedes pagar por Nequi, Bancolombia o Bre-B, y desde otro país por Western Union o Remitly. Los datos están al final de la parte gratis.
+Está en precio de lanzamiento hasta el martes 5 de enero: $49.900 en Colombia o US$15 desde otro país. Después valdrá $89.900 (US$25). En Colombia puedes pagar por Nequi, Bancolombia o Bre-B, y desde otro país por Western Union o Remitly. Los datos están al final de la parte gratis.
 
 Cualquier duda me escribes al WhatsApp +57 321 397 3458.
 
@@ -360,7 +360,7 @@ function msgRem(x) {
   const pay = co ? 'Puedes pagar por Nequi, Bancolombia o Bre-B.' : 'Desde otro país puedes pagar por Western Union o Remitly.';
   return `Hola ${firstName(x.name)}, ¿cómo vas con la formación gratis de Series con IA?
 
-Te recuerdo que hoy martes 22 de diciembre es el último día del precio de lanzamiento: la formación completa está en ${price} hasta esta medianoche, y desde mañana vale ${after}.
+Te cuento que extendí el precio de lanzamiento hasta el martes 5 de enero: la formación completa está en ${price}, y desde el miércoles 6 vale ${after}.
 
 Incluye los pasos de imagen, video, voces y edición, la clase en video donde hago el capítulo 2 de El Pesebre de principio a fin, los PDF con todos los prompts de los capítulos 1 y 2, y una semana de respuestas a tus dudas.
 
@@ -369,7 +369,7 @@ camott.com/ia_huila/curso/?utm_source=recordatorio
 
 Si tienes alguna duda, me escribes por aquí.`;
 }
-const remKey = 'iah-rem-22dic';
+const remKey = 'iah-rem-5ene';
 function remDone() { try { return JSON.parse(localStorage.getItem(remKey) || '[]'); } catch (e) { return []; } }
 const notBought = x => !/Compró|No contactar/.test(x.st || '');
 async function markSent(x, btn) {
