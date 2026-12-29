@@ -189,3 +189,4 @@ dialog img.ver{width:100%;max-height:70vh;object-fit:contain;background:#000}
  .final{padding-top:150px}.portada{height:210px}.cifras strong{font-size:34px}
 }
 @media(max-width:900px){.blason{width:min(66vw,36svh);right:9vw;top:min(50vw,24svh)}.blason .saque{left:-16%;top:96%}.club>.pasto{min-height:0;height:88vw;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}.sinfotos .turnos article{min-height:0;padding-top:34vw}.sinfotos .turnos article::before{height:52vw}}
+@media(min-width:901px) and (max-width:1250px){.intro{max-width:350px}}
