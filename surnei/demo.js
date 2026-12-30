@@ -9,7 +9,7 @@ const TABLAS = {
   Acudientes: ['id', 'nombre', 'cedula', 'celular', 'sal', 'clave', 'ver', 'ultimo'],
   Deportistas: ['id', 'nombre', 'tipoDoc', 'numDoc', 'nacimiento', 'genero', 'barrio', 'direccion', 'comuna', 'estrato', 'eps', 'salud', 'saludDetalle', 'categoria', 'acudienteId', 'parentesco', 'estado', 'ingreso', 'especial', 'nota', 'solicitud', 'autoriza', 'creado', 'imagen', 'imagenDetalle', 'antiguo'],
   Documentos: ['id', 'deportistaId', 'tipo', 'nombre', 'mime', 'archivo', 'estado', 'nota', 'subidoPor', 'fecha'],
-  Pagos: ['id', 'deportistaId', 'periodo', 'valor', 'fechaPago', 'metodo', 'archivo', 'estado', 'nota', 'registradoPor', 'creado'],
+  Pagos: ['id', 'deportistaId', 'periodo', 'valor', 'fechaPago', 'metodo', 'archivo', 'estado', 'nota', 'registradoPor', 'creado', 'grupo'],
   Entrenamientos: ['id', 'categorias', 'fecha', 'lugar', 'archivo', 'lista', 'faltaron', 'nota', 'entrenadorId', 'registradoPor', 'creado'],
   Torneos: ['id', 'nombre', 'lugar', 'inicio', 'fin', 'categorias', 'arbitraje', 'convocados', 'entrenadorId', 'creado'],
   Partidos: ['id', 'torneoId', 'rival', 'fecha', 'hora', 'lugar', 'marcador', 'llegaron', 'debenArbitraje', 'cerrado', 'nota', 'creado'],
@@ -18,7 +18,7 @@ const TABLAS = {
 };
 
 const CAMPOS_FAMILIA = ['barrio', 'direccion', 'comuna', 'estrato', 'eps', 'salud', 'saludDetalle'];
-const CAMPOS_DEP = ['nombre', 'tipoDoc', 'numDoc', 'nacimiento', 'genero', 'categoria', 'parentesco', 'ingreso', 'especial', 'nota'].concat(CAMPOS_FAMILIA);
+const CAMPOS_DEP = ['nombre', 'tipoDoc', 'numDoc', 'nacimiento', 'genero', 'categoria', 'parentesco', 'ingreso', 'especial', 'nota', 'antiguo'].concat(CAMPOS_FAMILIA);
 const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
 class Falla extends Error { constructor(m, codigo) { super(m); this.codigo = codigo || ''; } }
@@ -30,7 +30,12 @@ const celular = v => { const n = soloNum(v); return n.length === 12 && n.startsW
 
 const fila = (t, id) => A.tabla(t).find(x => x.id === String(id));
 const debe = (t, id) => { const f = fila(t, id); if (!f) throw new Falla('Ese registro ya no existe. Actualice la página.'); return f; };
-const config = () => { const c = Object.assign({}, CONFIG_BASE); A.tabla('Config').forEach(f => { if (f.id in c) c[f.id] = f.valor; }); return c; };
+// Textos de fábrica anteriores: si el club no los había cambiado, se usan los nuevos.
+const ANTES = {
+  documentos: 'Documento de identidad* Certificado de EPS* Foto del deportista Otro documento',
+  msgPago: 'Hola {acudiente}, le escribimos del Club Deportivo Surnei. La mensualidad de {mes} de {deportista} está pendiente. {valores} {medios} Si ya pagó, puede subir el comprobante aquí: {enlace} Gracias por apoyar su proceso.'
+};
+const config = () => { const c = Object.assign({}, CONFIG_BASE); A.tabla('Config').forEach(f => { if (f.id in c && f.valor.replace(/\s+/g, ' ').trim() !== ANTES[f.id]) c[f.id] = f.valor; }); return c; };
 const anotar = (u, accion, detalle) => A.agregar('Bitacora', { id: A.id(), fecha: A.ahora(), quien: u ? u.nombre : 'Página pública', accion, detalle: txt(detalle, 300) });
 
 /* ---------- Entrada ---------- */
@@ -145,6 +150,7 @@ function validarDep(d, completo) {
   if (s.ingreso) exigir(fechaValida(s.ingreso), 'Revise la fecha de ingreso.');
   if (s.especial) { s.especial = soloNum(s.especial); exigir(s.especial !== '', 'La mensualidad especial debe ser un número.'); }
   if (s.categoria) exigir(CATEGORIAS_BASE.some(c => c.id === s.categoria), 'Elija una categoría.');
+  if ('antiguo' in s && !['si', 'no'].includes(s.antiguo)) delete s.antiguo;
   if ('salud' in s) { s.salud = ['si', 'reserva'].includes(s.salud) ? s.salud : 'no'; if (s.salud !== 'si') s.saludDetalle = ''; else exigir(s.saludDetalle, 'Cuéntenos cuál es la enfermedad o discapacidad.'); }
   return s;
 }
@@ -306,32 +312,40 @@ const ACCIONES = {
   /* Pagos */
   guardarPago: { roles: TF, fn(d, u) {
     const dep = depPermitido(d.deportistaId, u), hoy = A.hoy(), c = config(), admin = u.rol === 'admin';
-    exigir(/^20\d\d-(0[1-9]|1[0-2])$/.test(d.periodo || ''), 'Elija el mes que está pagando.');
+    // Un pago puede cubrir la inscripción y el primer mes con un solo comprobante: 'INS+2027-01'.
+    const ps = [...new Set(String(d.periodo || '').split('+'))];
+    exigir(ps.length <= 2 && ps.every(p => p === 'INS' || /^20\d\d-(0[1-9]|1[0-2])$/.test(p)), 'Elija qué está pagando.');
     exigir(fechaValida(d.fechaPago) && d.fechaPago <= hoy, 'Revise la fecha en que se hizo el pago.');
     if (!admin) {
       exigir(diasEntre(d.fechaPago, hoy) <= 60, 'Ese pago es muy antiguo. Escríbale al club para registrarlo.');
-      exigir(seCobra(c, dep, d.periodo) && d.periodo <= siguienteMes(siguienteMes(hoy.slice(0, 7))), 'Ese mes no se puede reportar desde aquí.');
+      exigir(ps.every(p => seCobra(c, dep, p) && (p === 'INS' || p <= siguienteMes(siguienteMes(hoy.slice(0, 7))))), 'Ese pago no se puede reportar desde aquí.');
       exigir(d.archivo, 'Adjunte la foto del comprobante.');
     }
-    exigir(!A.tabla('Pagos').some(p => p.deportistaId === dep.id && p.periodo === d.periodo && p.estado !== 'rechazado'), 'Ya hay un pago registrado para ese mes.');
-    const valor = admin && d.valor !== undefined && d.valor !== '' ? soloNum(d.valor) : String(valorMensualidad(c, dep, d.periodo, d.fechaPago));
-    exigir(valor !== '', 'Escriba el valor.');
-    const archivo = d.archivo ? guardarAdjunto(d.archivo, 'Comprobantes/' + d.periodo) : '';
-    A.agregar('Pagos', { id: A.id(), deportistaId: dep.id, periodo: d.periodo, valor, fechaPago: d.fechaPago, metodo: txt(d.metodo, 40), archivo, estado: admin ? 'confirmado' : 'reportado', nota: txt(d.nota, 200), registradoPor: u.nombre, creado: A.ahora() });
-    if (admin) anotar(u, 'Registró pago', dep.nombre + ' ' + d.periodo + ' ' + valor);
+    exigir(!A.tabla('Pagos').some(p => p.deportistaId === dep.id && ps.includes(p.periodo) && p.estado !== 'rechazado'), 'Eso ya tiene un pago registrado.');
+    const valores = ps.map(p => ps.length === 1 && admin && d.valor !== undefined && d.valor !== '' ? soloNum(d.valor) : String(valorMensualidad(c, dep, p, d.fechaPago)));
+    exigir(valores.every(v => v !== ''), 'Escriba el valor.');
+    const ult = ps[ps.length - 1], archivo = d.archivo ? guardarAdjunto(d.archivo, 'Comprobantes/' + (ult === 'INS' ? 'Inscripciones' : ult)) : '', grupo = ps.length > 1 ? A.id() : '';
+    ps.forEach((periodo, i) => A.agregar('Pagos', { id: A.id(), deportistaId: dep.id, periodo, valor: valores[i], fechaPago: d.fechaPago, metodo: txt(d.metodo, 40), archivo, estado: admin ? 'confirmado' : 'reportado', nota: txt(d.nota, 200), registradoPor: u.nombre, creado: A.ahora(), grupo }));
+    if (admin) anotar(u, 'Registró pago', dep.nombre + ' ' + ps.map(nombreMes).join(' y ') + ' ' + valores.join(' + '));
   } },
 
   revisarPago: { roles: T, fn(d, u) {
-    const p = debe('Pagos', d.id);
+    const p = debe('Pagos', d.id), confirma = d.estado === 'confirmado', todos = A.tabla('Pagos');
     exigir(['confirmado', 'rechazado'].includes(d.estado), 'Estado no válido.');
-    const c = { estado: d.estado, nota: txt(d.nota, 200) };
-    if (d.estado === 'confirmado') {
-      exigir(!A.tabla('Pagos').some(x => x.id !== p.id && x.deportistaId === p.deportistaId && x.periodo === p.periodo && x.estado === 'confirmado'), 'Ya hay un pago confirmado para ese mes.');
-      if (d.fechaPago) { exigir(fechaValida(d.fechaPago) && d.fechaPago <= A.hoy(), 'Revise la fecha.'); c.fechaPago = d.fechaPago; }
-      if (d.valor !== undefined) { c.valor = soloNum(d.valor); exigir(c.valor !== '', 'Escriba el valor.'); }
-    }
-    A.cambiar('Pagos', p.id, c);
-    anotar(u, d.estado === 'confirmado' ? 'Confirmó pago' : 'Rechazó pago', (fila('Deportistas', p.deportistaId) || {}).nombre + ' ' + p.periodo);
+    // Los pagos del mismo comprobante se revisan juntos.
+    const juntos = p.grupo && p.estado === 'reportado' ? todos.filter(x => x.grupo === p.grupo && x.estado === 'reportado') : [p];
+    const cambios = juntos.map(q => {
+      const c = { estado: d.estado, nota: txt(d.nota, 200) };
+      if (confirma) {
+        exigir(!todos.some(x => x.id !== q.id && x.deportistaId === q.deportistaId && x.periodo === q.periodo && x.estado === 'confirmado'), 'Ya hay un pago confirmado de ' + nombreMes(q.periodo) + '.');
+        if (d.fechaPago) { exigir(fechaValida(d.fechaPago) && d.fechaPago <= A.hoy(), 'Revise la fecha.'); c.fechaPago = d.fechaPago; }
+        const v = d.valores ? d.valores[q.id] : juntos.length === 1 ? d.valor : undefined;
+        if (v !== undefined) { c.valor = soloNum(v); exigir(c.valor !== '', 'Escriba el valor.'); }
+      }
+      return [q.id, c];
+    });
+    cambios.forEach(([id, c]) => A.cambiar('Pagos', id, c));
+    anotar(u, confirma ? 'Confirmó pago' : 'Rechazó pago', (fila('Deportistas', p.deportistaId) || {}).nombre + ' ' + juntos.map(q => nombreMes(q.periodo)).join(' y '));
   } },
 
   marcarAviso: { roles: TE, fn(d, u) {
@@ -454,6 +468,7 @@ const ACCIONES = {
 
   guardarConfig: { roles: T, fn(d, u) {
     const c = Object.assign(config(), Object.fromEntries(Object.entries(d.config || {}).filter(([k]) => k in CONFIG_BASE).map(([k, v]) => [k, txt(v, 1500)])));
+    c.valorInscripcion = soloNum(c.valorInscripcion) || '0';
     ['valor1', 'valor2', 'valor3', 'hasta1', 'hasta2'].forEach(k => { c[k] = soloNum(c[k]); exigir(+c[k] > 0, 'Revise los valores y días de la mensualidad.'); });
     exigir(+c.hasta1 < +c.hasta2 && +c.hasta2 < 31, 'El primer corte debe ser antes que el segundo.');
     exigir(/^20\d\d-(0[1-9]|1[0-2])$/.test(c.inicioCobros), 'Revise el mes en que empiezan los cobros.');
@@ -597,8 +612,9 @@ const A = {
     const id = A.id(); ids.push(id);
     A.agregar('Deportistas', { id, nombre: N[i % N.length] + ' ' + ap + ' ' + ap2, tipoDoc: i > 21 && i > 23 ? 'Cédula de ciudadanía' : i < 10 ? 'Tarjeta de identidad' : 'Registro civil', numDoc: String(1000000101 + i), nacimiento: y + '-' + md, genero: ['Isabella', 'Salomé', 'Luciana'].includes(N[i % N.length]) ? 'Femenino' : 'Masculino', barrio: B[i % B.length], direccion: 'Calle ' + (10 + i) + ' # ' + (i + 2) + '-10', comuna: String(i % 10 + 1), estrato: String(i % 3 + 1), eps: EPS[i % 4], salud: i === 1 ? 'si' : 'no', saludDetalle: i === 1 ? 'Asma. Lleva inhalador en el maletín.' : '', categoria: cat, acudienteId: aid, parentesco: i % 2 ? 'Padre' : 'Madre', estado: 'activo', ingreso: m2 + '-01', especial: i === 8 ? '0' : '', nota: i === 8 ? 'Becado por el club.' : '', autoriza: i === 6 ? '' : m2 + '-01 10:00 por el acudiente (ejemplo)', imagen: i === 4 ? 'no' : i === 6 ? '' : 'si', imagenDetalle: m2 + '-01 10:00 (ejemplo)', antiguo: 'si', creado: m2 + '-01 10:00' });
     const doc = (tipo, estado) => A.agregar('Documentos', { id: A.id(), deportistaId: id, tipo, nombre: 'ejemplo.jpg', mime: 'image/jpeg', archivo: 'x' + i, estado, subidoPor: 'Acudiente', fecha: mas(hoy, -i % 9) + ' 09:30' });
-    if (i % 4 !== 3) doc('Documento de identidad', i % 5 === 1 ? 'revision' : 'aprobado');
-    if (i % 3 !== 2) doc('Certificado de EPS', 'aprobado');
+    if (i % 4 !== 3) doc('Registro civil (RC)', i % 5 === 1 ? 'revision' : 'aprobado');
+    if (i % 3 !== 2) doc('EPS', 'aprobado');
+    if (i % 2) { doc('Cédula del acudiente', 'aprobado'); doc('Foto del jugador', 'aprobado'); }
     const paga = (p, d, estado) => { const f = p + '-' + d; A.agregar('Pagos', { id: A.id(), deportistaId: id, periodo: p, valor: valorMensualidad(CONFIG_BASE, {}, p, f), fechaPago: f, metodo: i % 2 ? 'Nequi' : 'Efectivo', archivo: estado === 'reportado' ? 'c' + i : '', estado, registradoPor: 'Administrador Surnei', creado: f + ' 08:00' }); };
     if (i !== 8) { paga(m2, '04', 'confirmado'); if (i % 9 !== 5) paga(m1, i % 2 ? '03' : '12', 'confirmado'); if (i % 3 === 1) paga(mes, '01', i % 2 ? 'reportado' : 'confirmado'); }
   });

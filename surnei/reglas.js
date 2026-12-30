@@ -27,11 +27,12 @@ const CONFIG_BASE = {
   valor1: '95000', hasta1: '5',
   valor2: '100000', hasta2: '15',
   valor3: '105000',
+  valorInscripcion: '65000',
   inicioCobros: '2027-01',
   mesesSinCobro: '',
   mediosPago: '',
-  documentos: 'Documento de identidad*\nCertificado de EPS*\nFoto del deportista\nOtro documento',
-  msgPago: 'Hola {acudiente}, le escribimos del Club Deportivo Surnei. La mensualidad de {mes} de {deportista} está pendiente. {valores}\n{medios}\nSi ya pagó, puede subir el comprobante aquí: {enlace}\nGracias por apoyar su proceso.',
+  documentos: 'Registro civil (RC)*\nTarjeta de identidad (TI)*7-17\nCédula del jugador*18+\nFoto del jugador*\nEPS*\nCédula del acudiente*\nOtro documento',
+  msgPago: 'Hola {acudiente}, le escribimos del Club Deportivo Surnei. Está pendiente el pago de {mes} de {deportista}. {valores}\n{medios}\nSi ya pagó, puede subir el comprobante aquí: {enlace}\nGracias por apoyar su proceso.',
   msgCumple: 'Hola {acudiente}. Hoy {deportista} cumple {edad} años y toda la familia del Club Deportivo Surnei le desea un feliz cumpleaños. Un abrazo grande y a seguir disfrutando el fútbol.',
   msgPin: 'Hola {nombre}. Ya puede entrar a la página del Club Deportivo Surnei.\nEnlace: {enlace}\nUsuario: {usuario}\nPIN: {pin}\nPor favor no comparta este PIN con nadie.',
   msgDocs: 'Hola {acudiente}, le escribimos del Club Deportivo Surnei. Para completar el perfil de {deportista} nos falta: {faltan}. Puede subirlo aquí: {enlace}\nSi se le dificulta, envíenos la foto por este chat y nosotros la subimos.',
@@ -58,7 +59,7 @@ const TEXTO_IMAGEN = [
 ];
 
 const lista = t => String(t || '').split(',').filter(Boolean);
-const nombreMes = p => MESES[Number(p.slice(5, 7)) - 1] + ' de ' + p.slice(0, 4);
+const nombreMes = p => p === 'INS' ? 'inscripción' : MESES[Number(p.slice(5, 7)) - 1] + ' de ' + p.slice(0, 4);
 const pesos = n => '$' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+$)/g, '.');
 const bisiesto = a => (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0;
 const diasDelMes = (a, m) => [31, bisiesto(a) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
@@ -112,6 +113,7 @@ const proporcional = (valor, ingreso) => Math.round(Number(valor) * diasCobrados
 // Cuánto vale la mensualidad de un mes según el día en que se paga.
 // Mes adelantado: primer valor. Mes atrasado: último valor.
 function valorMensualidad(cfg, dep, periodo, fecha) {
+  if (periodo === 'INS') return +cfg.valorInscripcion || 0;
   const especial = dep && dep.especial !== '' && dep.especial != null;
   if (esProporcional(dep, periodo)) return proporcional(especial ? dep.especial : cfg.valor1, dep.ingreso);
   if (especial) return Number(dep.especial);
@@ -123,6 +125,7 @@ function valorMensualidad(cfg, dep, periodo, fecha) {
 
 function seCobra(cfg, dep, periodo) {
   if (String(dep.especial) === '0') return false;
+  if (periodo === 'INS') return dep.antiguo === 'no' && +cfg.valorInscripcion > 0;
   if (periodo < cfg.inicioCobros || periodo < String(dep.ingreso || '').slice(0, 7)) return false;
   return !String(cfg.mesesSinCobro || '').split(/[\s,]+/).includes(periodo);
 }
@@ -133,12 +136,14 @@ function cuotas(cfg, dep, pagos, hoy) {
   const ing = String(dep.ingreso || '').slice(0, 7);
   let p = ing > cfg.inicioCobros ? ing : cfg.inicioCobros;
   const ult = pagos.filter(x => x.deportistaId === dep.id && x.estado !== 'rechazado');
+  // 'INS' es la inscripción: la pagan una sola vez los deportistas nuevos.
+  if (seCobra(cfg, dep, 'INS')) sal.push(estadoMes(cfg, dep, ult, 'INS', hoy));
   while (p <= fin && sal.length < 60) {
     if (seCobra(cfg, dep, p)) sal.push(estadoMes(cfg, dep, ult, p, hoy));
     p = siguienteMes(p);
   }
   // Meses pagados por adelantado
-  ult.filter(x => x.periodo > fin).forEach(x => sal.push(estadoMes(cfg, dep, ult, x.periodo, hoy)));
+  ult.filter(x => x.periodo !== 'INS' && x.periodo > fin).forEach(x => sal.push(estadoMes(cfg, dep, ult, x.periodo, hoy)));
   return sal;
 }
 
@@ -149,8 +154,12 @@ function estadoMes(cfg, dep, pagos, p, hoy) {
   return { periodo: p, parcial: esProporcional(dep, p), estado: ok ? 'pagado' : rev ? 'revision' : 'pendiente', valor: g ? +g.valor : valorMensualidad(cfg, dep, p, hoy), pago: g || null };
 }
 
-const tiposDocumento = cfg => String(cfg.documentos || '').split('\n').map(s => s.trim()).filter(Boolean)
-  .map(s => ({ nombre: s.replace(/\*+$/, '').trim(), obligatorio: /\*$/.test(s) }));
+// Un documento por línea. "*" es obligatorio; "*7-17" o "*18+" es obligatorio solo en esas edades.
+const tiposDocumento = cfg => String(cfg.documentos || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+  const m = /^(.*?)\s*\*\s*(?:(\d+)\s*(?:-\s*(\d+)|\+)?)?$/.exec(s);
+  return m ? { nombre: m[1].trim(), obligatorio: true, desde: +(m[2] || 0), hasta: +(m[3] || 200) } : { nombre: s, obligatorio: false, desde: 0, hasta: 200 };
+});
+const documentosDe = (cfg, dep) => { const e = edadEn(dep.nacimiento, new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10)); return tiposDocumento(cfg).filter(t => e === '' || (e >= t.desde && e <= t.hasta)); };
 
-const documentosFaltantes = (cfg, dep, docs) => tiposDocumento(cfg).filter(t => t.obligatorio &&
+const documentosFaltantes = (cfg, dep, docs) => documentosDe(cfg, dep).filter(t => t.obligatorio &&
   !docs.some(d => d.deportistaId === dep.id && d.tipo === t.nombre && d.estado !== 'rechazado')).map(t => t.nombre);
